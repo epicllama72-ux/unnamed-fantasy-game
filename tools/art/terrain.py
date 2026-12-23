@@ -30,6 +30,21 @@ WATER_LEVEL = -1.3
 
 PATH_HALF = 2.1
 
+# The great mountain west of the valley, and the king's gate in its side.
+SUMMIT = (-452.0, 604.0)
+SUMMIT_HEIGHT = 520.0
+GATE = (-318.0, 410.0)  # the threshold, as (x, n)
+GATE_TURN = 30.0  # how far it faces round from south toward east, in degrees
+GATE_LEVEL = 76.0
+# The king's stair, as metres in front of the threshold and the share of the climb done by
+# then: three long flights with two landings between them.
+STAIR = [(-182.0, 0.0), (-140.0, 1 / 3), (-130.0, 1 / 3), (-88.0, 2 / 3), (-78.0, 2 / 3), (-36.0, 1.0)]
+STAIR_TOP, STAIR_FOOT = STAIR[-1][0], STAIR[0][0]
+GATE_FOOT = 17.0
+FORECOURT = 34.0  # half as wide as the terrace before the gate
+# Openings cut right through the rock, beside and into the gate: left, near, right, far.
+HOLES = [(-8.4, 0.4, 8.4, 9.6), (27.6, 0.4, 32.4, 7.0)]
+
 # The road, as (x, n). It starts in the woods behind the player and ends at the crag's foot.
 ROAD = [(-30, -150), (-16, -105), (-9, -60), (-4, -28), (0, 0), (4, 26), (11, 52), (17, 78),
         (15, 101), (6, 124), (0, 148), (-2, 172), (-1, 200), (6, 222), (20, 239), (33, 252),
@@ -40,6 +55,8 @@ LANES = [
     [(6, 222), (-18, 230), (-44, 237), (-64, 248)],
     [(20, 239), (44, 234), (68, 232)],
     [(-39, 312), (-52, 309)],
+    # The pilgrims' way, through the woods to the foot of the king's stair.
+    [(6, 222), (-18, 230), (-44, 237), (-66, 237), (-88, 240), (-112, 246), (-138, 253), (-164, 255), (-190, 251), (-214, 246)],
 ]
 STREAM = [(-172, 232), (-140, 214), (-92, 202), (-48, 199), (0, 200), (46, 205),
           (88, 212), (120, 211), (140, 212)]
@@ -172,6 +189,80 @@ SPIRES = [
 ]
 
 
+def gate_space(X, N):
+    """Metres to the right of the king's gate, and metres past it into the mountain."""
+    c, s = math.cos(math.radians(GATE_TURN)), math.sin(math.radians(GATE_TURN))
+    dx, dn = X - GATE[0], N - GATE[1]
+    return dx * c + dn * s, dn * c - dx * s
+
+
+# Its faces: which way each one looks (0 east, 90 north) and how far out it reaches the valley floor.
+FACES = [(-60, 318), (8, 232), (76, 330), (150, 372), (-132, 335)]
+
+
+def great_mountain(X, N):
+    """A horn with broad flat faces that meet in sharp ridges, broken by gullies and bands of cliff."""
+    dx = X - SUMMIT[0] + 34 * fbm(X / 170, N / 170, 201, 3) + 9 * fbm(X / 44, N / 44, 203, 2)
+    dn = N - SUMMIT[1] + 34 * fbm(X / 170, N / 170, 207, 3) + 9 * fbm(X / 44, N / 44, 209, 2)
+    r = np.hypot(dx, dn)
+    flat = np.maximum.reduce([(dx * math.cos(math.radians(a)) + dn * math.sin(math.radians(a))) / reach for a, reach in FACES])
+    t = np.clip(1 - (0.72 * flat + 0.28 * r / 310), 0, 1)
+    body = SUMMIT_HEIGHT * t ** 1.72
+    middle = np.clip(3.2 * t * (1 - t), 0, 1)
+    # Gullies: ridged noise stretched down the slope, bent so no two run alike.
+    ang = np.arctan2(dn, dx) + 0.30 * fbm(X / 120, N / 120, 213, 3) + 0.5 * (r / 400)
+    gully = ridged(np.cos(ang) * 2.6 + r / 420, np.sin(ang) * 2.6 - r / 380, 211, 4, 0.52)
+    body = body + (gully - 0.44) * 104 * middle
+    body = body + (ridged(X / 130, N / 130, 217, 5, 0.42) - 0.45) * 62 * np.clip(t * 3, 0, 1) * (1 - 0.55 * t)
+    # A few tilted bands of cliff low down, where the ice stopped.
+    band = 34.0
+    tilted = body + 0.16 * dx + 16 * fbm(X / 90, N / 90, 219, 2)
+    frac = tilted / band - np.floor(tilted / band)
+    return np.maximum(body + 0.5 * band * smoothstep(0.02, 0.2, t) * smoothstep(0.75, 0.4, t) * (smoothstep(0.30, 0.66, frac) - frac), 0)
+
+
+def carve_gate(height, X, N):
+    """Cut the terrace, the stair and the cliff that the gate stands against."""
+    u, v = gate_space(X, N)
+    side = np.abs(u)
+    rough = fbm(X / 17, N / 17, 223, 2)
+    crags = ridged(X / 36, N / 36, 227, 2)
+    # A blunt prow of cliff behind the gate, sheer in the middle and broken toward its edges.
+    outer = smoothstep(15, 44, side)
+    start = 1.4 + outer * (3.0 + 7.0 * crags + 3.0 * rough)
+    crown = 72 * smoothstep(82, 24, side + outer * (26 * (crags - 0.5) + 16 * rough)) + outer * (crags - 0.5) * 26
+    cliff = GATE_LEVEL + crown * smoothstep(0, 8.0 + 9 * outer, v - start) + 0.9 * np.clip(v - 9.0, 0, 44) * smoothstep(80, 30, side)
+    hold = smoothstep(98, 60, side + 16 * rough) * smoothstep(150, 70, v)
+    height = np.where(v > 0, np.maximum(height, cliff) * hold + height * (1 - hold), height)
+    # Terrace in front of it, open toward the valley, with the rock closing in on both sides.
+    spread = FORECOURT + 0.55 * np.maximum(-v - 4, 0)
+    wall = GATE_LEVEL + np.where(u < 0, 0.72, 1.2) * np.maximum(side - spread + 5.0 * crags - 1.0, 0)
+    climb = np.interp(v, [a for a, _ in STAIR], [b for _, b in STAIR])
+    height = np.where((v <= 0) & (v > STAIR_TOP), np.minimum(height, wall), height)
+    foot = GATE_FOOT
+    stair = foot + (GATE_LEVEL - foot) * climb
+    # Lay the slopes beside the stair back, so daylight and the view from the valley reach it.
+    bank = stair + 1.0 + np.where(u < 0, 0.30, 0.42) * np.maximum(side - 18, 0) + 5.0 * crags * smoothstep(18, 40, side)
+    clear = smoothstep(150, 80, side) * smoothstep(STAIR_FOOT - 60, STAIR_FOOT - 12, v)
+    # Further out it fades away well before the cliff, or it would leave a wall of its own.
+    clear = clear * smoothstep(0, -8 - 70 * smoothstep(44, 84, side), v + 10 * rough)
+    height = np.minimum(height, bank) * clear + height * (1 - clear)
+    level = smoothstep(FORECOURT + 9, FORECOURT + 0.5, side) * smoothstep(STAIR_TOP - 13, STAIR_TOP - 0.5, v) * (v < 1.4)
+    height = height * (1 - level) + GATE_LEVEL * level
+    steps = smoothstep(34, 14.5, side + 5 * rough * smoothstep(15, 20, side)) * smoothstep(STAIR_FOOT - 1, STAIR_FOOT, v) * (v < STAIR_TOP)
+    height = height * (1 - steps) + stair * steps
+    plaza = smoothstep(34, 14, np.hypot(u, v - (STAIR_FOOT - 11)))
+    height = height * (1 - plaza) + foot * plaza
+    # Keep the ground a hand's breadth under the paving that the gate's model lays over it.
+    paved = ((side < FORECOURT - 0.5) & (v > STAIR_TOP) & (v < 1.4)) | ((side < 13.6) & (v <= STAIR_TOP) & (v > STAIR_FOOT))
+    return np.where(paved, height - 0.45, height), u, v, foot
+
+
+def gate_point(right, inward):
+    c, s = math.cos(math.radians(GATE_TURN)), math.sin(math.radians(GATE_TURN))
+    return GATE[0] + right * c - inward * s, GATE[1] + right * s + inward * c
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     axis = (np.arange(SIZE) - HALF).astype(np.float32)
@@ -225,12 +316,14 @@ def main():
         summit(150, 1065, 306, 450, 1.12, 9),
         summit(350, 1010, 200, 420, 1.1, 14),
         summit(-440, 720, 290, 330, 1.05, 19),
-        summit(-560, 470, 262, 360, 1.05, 33),
+        summit(-665, 430, 270, 350, 1.05, 33),
         summit(620, 700, 176, 400, 1.05, 21),
         summit(640, 250, 210, 380, 1.05, 37),
     ])
     peaks = peaks * smoothstep(0, 120, away) * (0.86 + 0.26 * detail)
     mountains = np.maximum(mountains, peaks) + 0.25 * np.minimum(mountains, peaks)
+    great = great_mountain(X, N)
+    mountains = np.maximum(mountains, great)
     # Close the map: nothing past the rim should ever be visible or reachable.
     rim = np.maximum(np.abs(X), np.abs(Z)) / HALF + 0.10 * wob
     mountains = mountains + smoothstep(0.72, 1.0, rim) * (60 + 90 * ridge)
@@ -260,6 +353,8 @@ def main():
     crag_w = smoothstep(CRAG_R + 26, CRAG_R - 14, r_crag / bulge)
     height = height * (1 - crag_w) + np.maximum(crag, height * 0.4) * crag_w
     height = np.where(t < 0, CRAG_TOP, height)
+
+    height, gate_u, gate_v, gate_foot = carve_gate(height, X, N)
 
     # --- level ground under buildings ------------------------------------------------------
     sites = []
@@ -321,6 +416,9 @@ def main():
     for lane in LANES:
         pts = catmull(lane)
         h = smooth_line(bilinear(height_without_stream(height, d_water, w), pts[:, 0], pts[:, 1]), 14)
+        if lane is LANES[-1]:  # arrives level with the foot of the stair
+            arrive = smoothstep(60, 14, np.arange(len(pts))[::-1] * 0.5)
+            h = smooth_line(limit_grade(h * (1 - arrive) + gate_foot * arrive, 0.17 * 0.5), 24)
         near = int(np.argmin(np.hypot(climb[:, 0] - pts[0, 0], climb[:, 1] - pts[0, 1])))
         ease = smoothstep(0, 14, np.arange(len(pts)) * 0.5)
         lanes.append((pts, h * ease + level[near] * (1 - ease)))
@@ -349,6 +447,8 @@ def main():
     # Paved court between the castle gate and the great door.
     court = np.hypot((X - CRAG[0] - 2) / 1.45, N - (CRAG[1] - 33)) - 15.0
     path_edge = np.minimum(path_edge, court)
+    before_stair = np.hypot(gate_u, gate_v - (STAIR_FOOT - 11)) - 12.5
+    path_edge = np.minimum(path_edge, before_stair)
 
     # Keep a clean wedge open in front of the start so the first view is the painting.
     road_x = np.interp(N, climb[: 700, 1], climb[: 700, 0])
@@ -376,6 +476,11 @@ def main():
     density = density * smoothstep(1.5, 5.0, path_edge) * (1 - smoothstep(0.72, 1.0, slope))
     density = density * (1 - smoothstep(175, 235, height + 26 * clump))
     density = density * smoothstep(1.0, 3.5, d_water)
+    # The king's stair stays open to the valley: no trees on it, few in the line of sight to it.
+    vista = np.where(gate_v < 12, np.abs(gate_u) - (FORECOURT + 6 + 0.10 * np.maximum(-gate_v, 0)), 99.0)
+    vista = np.where(gate_v < STAIR_TOP, np.abs(gate_u) - (17 + 0.16 * (STAIR_TOP - gate_v)), vista)
+    vista = np.where(gate_v < STAIR_FOOT - 130, 99.0, vista)
+    density = density * smoothstep(-3, 9, vista + 7 * clump)
     # The foot of the crag grows firs too, and they cling to its ledges and to the rim below
     # the walls on the side away from the road.
     moat = smoothstep(CRAG_R - 40, CRAG_R - 8, r_crag) * smoothstep(CRAG_R + 70, CRAG_R + 20, r_crag)
@@ -442,6 +547,8 @@ def main():
         "castle": world(*CRAG),
         "bridge": world(*climb[int(np.argmin(np.hypot(climb[:700, 0] - 0, climb[:700, 1] - 200)))]),
         "sites": [{"model": a, "position": world(x, n), "yaw": yaw} for a, x, n, yaw, _ in sites],
+        "gate": {"position": [GATE[0], GATE_LEVEL, START_Z - GATE[1]], "turn": GATE_TURN, "foot": round(gate_foot, 3), "holes": HOLES,
+                 "road": [world(x, n) for x, n in lanes[-1][0][::4]]},
     }
     with open(os.path.join(OUT, "layout.json"), "w") as f:
         json.dump(layout, f, indent=1)
@@ -450,6 +557,9 @@ def main():
     worst = int(grade.argmax())
     print(f"road {s[-1]:.0f} m, steepest {grade.max() * 100:.0f}% grade at {s[worst]:.0f} m "
           f"(n={climb[worst, 1]:.0f}), height {height.min():.1f}..{height.max():.1f}")
+    lane = lanes[-1][1]
+    print(f"road to the gate {len(lane) * 0.5:.0f} m, {lane[0]:.1f}..{lane[-1]:.1f} m high, steepest "
+          f"{np.abs(np.diff(lane)).max() * 200:.0f}%, stair climbs {GATE_LEVEL - gate_foot:.1f} m, summit {height[gate_v > 60].max():.0f} m")
     print("grade by 100 m:", " ".join(f"{grade[i:i + 200].max() * 100:.0f}%" for i in range(0, len(grade), 200)))
     if "--preview" in sys.argv:
         preview(sys.argv[sys.argv.index("--preview") + 1], height, density, fields, path_edge, d_water)

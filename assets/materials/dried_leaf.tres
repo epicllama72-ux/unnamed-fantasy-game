@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/painted_prop.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/dabs.png" id="2"]
+
+[resource]
+resource_name = "dried_leaf"
+shader = ExtResource("1")
+shader_parameter/surface = ExtResource("2")
+shader_parameter/tone_dark = Color(0.1569, 0.2000, 0.1216, 1)
+shader_parameter/tone_mid = Color(0.3569, 0.3882, 0.1922, 1)
+shader_parameter/tone_light = Color(0.5922, 0.5216, 0.3333, 1)
+shader_parameter/tile_size = 0.3
+shader_parameter/part_variation = 0.8
+shader_parameter/relief = 0.2

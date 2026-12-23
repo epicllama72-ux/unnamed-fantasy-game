@@ -3,6 +3,7 @@ render_mode specular_disabled;
 
 // Still, dark water with streaks of sky in it. Drawn solid: the bed never shows.
 
+#define OPEN_AIR
 #include "res://shaders/painted.gdshaderinc"
 
 uniform sampler2D dabs : filter_nearest_mipmap, repeat_enable;

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Weapon" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+model = &"Sword"
+title = "Traveller's Sword"
+lore = "It has never let you down.
+It has never had to do anything like this."
+damage = 20.0
+reach = 2.6
+arc = 105.0
+speed = 1.0
+effort = 8.0
+push = 2.6

@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/painted_prop.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/dabs.png" id="2"]
+
+[resource]
+resource_name = "canvas"
+shader = ExtResource("1")
+shader_parameter/surface = ExtResource("2")
+shader_parameter/tone_dark = Color(0.3216, 0.2510, 0.1843, 1)
+shader_parameter/tone_mid = Color(0.5922, 0.5216, 0.3333, 1)
+shader_parameter/tone_light = Color(0.9137, 0.8745, 0.7137, 1)
+shader_parameter/tile_size = 1.6
+shader_parameter/part_variation = 0.5
+shader_parameter/relief = 0.4
+shader_parameter/grain = 0.5

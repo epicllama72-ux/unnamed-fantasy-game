@@ -5,12 +5,15 @@ render_mode unshaded, cull_disabled, world_vertex_coords, shadows_disabled;
 
 instance uniform float held = 0.0; // 1 for the torch in hand, which draws over everything
 instance uniform float seed = 0.0;
+instance uniform float ghostly = 0.0; // 1 for the cold fire the dead burn
 
 uniform vec3 pale : source_color = vec3(1.0, 0.94, 0.72);
 uniform vec3 yellow : source_color = vec3(1.0, 0.82, 0.38);
 uniform vec3 amber : source_color = vec3(1.0, 0.61, 0.20);
 uniform vec3 orange : source_color = vec3(0.91, 0.38, 0.12);
 uniform vec3 red : source_color = vec3(0.66, 0.20, 0.10);
+
+const vec3 GHOST[5] = { vec3(0.863, 1.0, 0.925), vec3(0.592, 0.925, 0.816), vec3(0.322, 0.769, 0.698), vec3(0.145, 0.584, 0.565), vec3(0.075, 0.412, 0.416) };
 
 float hash(vec2 p) {
 	vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -48,10 +51,7 @@ void fragment() {
 	if (heat < 0.10 || p.y > 0.99) {
 		discard;
 	}
-	vec3 colour = red;
-	colour = heat > 0.20 ? orange : colour;
-	colour = heat > 0.38 ? amber : colour;
-	colour = heat > 0.62 ? yellow : colour;
-	colour = heat > 0.88 ? pale : colour;
-	ALBEDO = colour;
+	int step_up = int(heat > 0.20) + int(heat > 0.38) + int(heat > 0.62) + int(heat > 0.88);
+	vec3 warm[5] = { red, orange, amber, yellow, pale };
+	ALBEDO = ghostly > 0.5 ? pow(GHOST[4 - step_up], vec3(2.2)) : warm[step_up];
 }

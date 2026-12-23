@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="Weapon" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+model = &"Beloved"
+title = "Beloved"
+lore = "The king's own sword. It is lighter without him.
+A held swing throws ghost fire."
+damage = 36.0
+reach = 3.0
+arc = 125.0
+speed = 0.95
+effort = 12.0
+push = 4.0
+against_bone = 1.2
+moves = Array[StringName]([&"slash", &"back", &"chop"])
+heavy_move = &"sweep"
+throws_fire = true
+whoosh = &"whoosh_heavy"
+strike = &"hit_blade"

@@ -3,8 +3,9 @@ extends SceneTree
 ## the start to the castle court, then walks into things that should be solid.
 ##   godot --headless --path . --fixed-fps 60 --script res://tests/walk.gd
 
-var player: Player
-var terrain: Terrain
+# Not typed as Player and Terrain: those scripts need the autoloads, which start after this one.
+var player: CharacterBody3D
+var terrain: Node3D
 var failures := 0
 
 
@@ -29,6 +30,10 @@ func _initialize() -> void:
 	check("cannot leave the map", player.global_position.x > -1017.0, "x %.1f" % player.global_position.x)
 
 	print("%s in %.1f s" % ["ALL PASSED" if failures == 0 else "%d FAILED" % failures, (Time.get_ticks_msec() - began) / 1000.0])
+	root.get_node("Sound").hush()
+	for i in 3:  # the last sounds are let go on another thread
+		OS.delay_msec(40)
+		await process_frame
 	quit(1 if failures else 0)
 
 

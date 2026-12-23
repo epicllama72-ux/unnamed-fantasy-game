@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/painted_prop.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/dabs.png" id="2"]
+
+[resource]
+resource_name = "bronze_door"
+shader = ExtResource("1")
+shader_parameter/surface = ExtResource("2")
+shader_parameter/tone_dark = Color(0.1176, 0.1490, 0.0980, 1)
+shader_parameter/tone_mid = Color(0.2627, 0.3137, 0.2745, 1)
+shader_parameter/tone_light = Color(0.5922, 0.5216, 0.3333, 1)
+shader_parameter/tile_size = 1.1
+shader_parameter/part_variation = 0.5
+shader_parameter/relief = 0.5
+shader_parameter/gloss = 0.7
+shader_parameter/grain = 0.7

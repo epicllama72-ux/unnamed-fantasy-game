@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="Weapon" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+model = &"WrensSpoon"
+title = "Wren's Spoon"
+lore = "A silver spoon, dug down to a point. It has moved more stone
+than any hammer. The king would know it anywhere."
+damage = 12.0
+reach = 2.1
+arc = 70.0
+speed = 1.75
+effort = 3.0
+push = 1.0
+against_king = 3.4
+moves = Array[StringName]([&"thrust", &"stab", &"back"])
+heavy_move = &"thrust"
+breaks_walls = true
+strike = &"hit_silver"

@@ -1,0 +1,17 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/monsters/skeleton.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/household.glb" id="2"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.3
+height = 1.7
+
+[node name="Skeleton" type="CharacterBody3D"]
+script = ExtResource("1")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, 0)
+shape = SubResource("body")
+
+[node name="Model" parent="." instance=ExtResource("2")]

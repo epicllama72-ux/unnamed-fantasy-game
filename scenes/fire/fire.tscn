@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scenes/fire/fire.gd" id="1"]
 [ext_resource type="Shader" path="res://shaders/flame.gdshader" id="2"]
 
+[ext_resource type="Gradient" path="res://scenes/fire/warm_sparks.tres" id="3"]
+
 [sub_resource type="ShaderMaterial" id="flame"]
 shader = ExtResource("2")
 
@@ -12,18 +14,17 @@ material = SubResource("flame")
 [sub_resource type="StandardMaterial3D" id="spark"]
 shading_mode = 0
 vertex_color_use_as_albedo = true
-albedo_color = Color(1, 0.6, 0.22, 1)
 billboard_mode = 3
 billboard_keep_scale = true
+distance_fade_mode = 2
+distance_fade_min_distance = 0.5
+distance_fade_max_distance = 1.5
 particles_anim_h_frames = 1
 particles_anim_v_frames = 1
 particles_anim_loop = false
 
 [sub_resource type="QuadMesh" id="spark_card"]
 material = SubResource("spark")
-
-[sub_resource type="Gradient" id="cooling"]
-colors = PackedColorArray(1, 1, 1, 1, 0.9, 0.38, 0.2, 1)
 
 [node name="Fire" type="Node3D"]
 script = ExtResource("1")
@@ -51,4 +52,4 @@ direction = Vector3(0, 1, 0)
 spread = 30.0
 damping_min = 0.4
 damping_max = 1.0
-color_ramp = SubResource("cooling")
+color_ramp = ExtResource("3")

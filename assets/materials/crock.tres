@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/painted_prop.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/dabs.png" id="2"]
+
+[resource]
+resource_name = "crock"
+shader = ExtResource("1")
+shader_parameter/surface = ExtResource("2")
+shader_parameter/tone_dark = Color(0.2039, 0.0863, 0.0745, 1)
+shader_parameter/tone_mid = Color(0.5137, 0.2824, 0.1843, 1)
+shader_parameter/tone_light = Color(0.7569, 0.4863, 0.2667, 1)
+shader_parameter/tile_size = 0.4
+shader_parameter/part_variation = 0.6
+shader_parameter/relief = 0.3
+shader_parameter/grain = 0.5

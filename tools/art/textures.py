@@ -417,7 +417,67 @@ def tooling():
     return save("tooling.png", tone, relief, tone)
 
 
-PAINTERS = [dabs, clusters, flagstone, rock, masonry, shingle, planks, bark, fir_bough, leaf_clump, grass_tuft, fern, tooling]
+def web():
+    """A torn orb web, for cut-out cards."""
+    rng = np.random.default_rng(61)
+    size = 256
+    tone, alpha = np.zeros((size, size)), np.zeros((size, size))
+    c = size / 2
+
+    def thread(x0, y0, x1, y1, thick, value):
+        n = int(np.hypot(x1 - x0, y1 - y0) * 1.6) + 2
+        for t in np.linspace(0, 1, n):
+            x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+            r = int(np.ceil(thick))
+            for i in range(int(x) - r, int(x) + r + 1):
+                for j in range(int(y) - r, int(y) + r + 1):
+                    if 0 <= i < size and 0 <= j < size and np.hypot(i - x, j - y) <= thick:
+                        tone[j, i], alpha[j, i] = value, 1
+
+    spokes = np.sort(rng.uniform(0, 2 * np.pi, 15) * 0.25 + np.arange(15) / 15 * 2 * np.pi)
+    for a in spokes:
+        thread(c, c, c + np.cos(a) * 190, c + np.sin(a) * 190, 1.5, 0.75)
+    for k, r in enumerate(np.geomspace(10, 178, 13)):
+        for i, a in enumerate(spokes):
+            b = spokes[(i + 1) % len(spokes)] + (2 * np.pi if i == len(spokes) - 1 else 0)
+            if rng.random() < 0.13:
+                continue
+            m = (a + b) / 2
+            dip = r * 0.86
+            points = [(c + np.cos(a) * r, c + np.sin(a) * r), (c + np.cos(m) * dip, c + np.sin(m) * dip), (c + np.cos(b) * r, c + np.sin(b) * r)]
+            for (x0, y0), (x1, y1) in zip(points[:-1], points[1:]):
+                thread(x0, y0, x1, y1, 1.1 + 0.02 * k, 0.45 + 0.35 * rng.random())
+    for _ in range(26):  # clots of dust
+        a, r = rng.uniform(0, 2 * np.pi), rng.uniform(10, 120)
+        dab(tone, c + np.cos(a) * r, c + np.sin(a) * r, rng.uniform(3, 9), rng.uniform(2, 5), a, rng.uniform(0.3, 0.7), rng, 0.6, alpha, wrap=False)
+    return save("web.png", tone, tone, tone, alpha)
+
+
+def tally():
+    """Days counted in fives, scratched by a shaking hand. Repeats sideways."""
+    rng = np.random.default_rng(62)
+    size = 256
+    tone, alpha = np.zeros((size, size)), np.zeros((size, size))
+    rows, groups = 5, 5
+    for j in range(rows):
+        for i in range(groups):
+            if rng.random() < 0.06:
+                continue
+            x0, y0 = (i + 0.12) * size / groups, (j + 0.16) * size / rows
+            tall, gap = size / rows * 0.66, size / groups * 0.16
+            for n in range(5):
+                if n < 4:
+                    ax, ay, bx, by = x0 + n * gap, y0 + rng.uniform(-3, 3), x0 + n * gap + rng.uniform(-3, 3), y0 + tall + rng.uniform(-5, 4)
+                else:
+                    ax, ay, bx, by = x0 - gap * 0.6, y0 + tall * 0.78, x0 + gap * 3.7, y0 + tall * 0.16
+                value = rng.uniform(0.45, 1.0)
+                for t in np.linspace(0, 1, 40):
+                    x, y = ax + (bx - ax) * t, ay + (by - ay) * t
+                    dab(tone, x, y, 1.6, 1.6, 0, value, rng, 0.3, alpha)
+    return save("tally.png", tone, tone, tone, alpha)
+
+
+PAINTERS = [web, tally, dabs, clusters, flagstone, rock, masonry, shingle, planks, bark, fir_bough, leaf_clump, grass_tuft, fern, tooling]
 
 
 def run(painter):

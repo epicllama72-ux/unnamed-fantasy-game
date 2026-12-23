@@ -15,6 +15,8 @@ const LOD_RANGE: Array[float] = [140.0, 290.0, 560.0, 1000.0]
 @export var relief_map: Texture2D
 @export var layout: JSON
 @export var material: ShaderMaterial
+## The same ground, but able to have doorways cut through it.
+@export var doorway_shader: Shader
 
 var height_texture: ImageTexture
 
@@ -24,6 +26,8 @@ var _relief: PackedByteArray
 var _meshes: Array[ArrayMesh] = []
 var _chunks: Array[MeshInstance3D] = []
 var _chunk_lod: PackedInt32Array
+## Chunks around the king's gate never coarsen, or the rock would swallow the carving.
+var _always_fine: Array[bool] = []
 var _last_eye := Vector3.INF
 
 
@@ -103,6 +107,12 @@ func _build_chunks() -> void:
 	live.set_shader_parameter("height_map", height_texture)
 	live.set_shader_parameter("ground_map", ground_map)
 	live.set_shader_parameter("relief_map", relief_map)
+	var pierced: ShaderMaterial = live.duplicate()
+	pierced.shader = doorway_shader
+	var doorways := PackedVector4Array()
+	for hole: Array in layout.data["gate"]["holes"]:
+		doorways.append(Vector4(hole[0], hole[1], hole[2], hole[3]))
+	pierced.set_shader_parameter("doorways", doorways)
 	var low: Array = layout.data["chunk_low"]
 	var high: Array = layout.data["chunk_high"]
 	@warning_ignore("integer_division")
@@ -113,12 +123,26 @@ func _build_chunks() -> void:
 			chunk.position = Vector3(i * CHUNK - HALF, 0.0, j * CHUNK - HALF)
 			var floor_y: float = low[j * side + i] - 24.0
 			chunk.custom_aabb = AABB(Vector3(0, floor_y, 0), Vector3(CHUNK, high[j * side + i] - floor_y + 6.0, CHUNK))
-			chunk.material_override = live
+			chunk.material_override = pierced if _gap_to_gate(chunk.position) < 16.0 else live
 			chunk.mesh = _meshes[-1]
 			add_child(chunk, false, Node.INTERNAL_MODE_BACK)
 			_chunks.append(chunk)
+			_always_fine.append(_gap_to_gate(chunk.position) < 60.0)
 	_chunk_lod.resize(_chunks.size())
 	_chunk_lod.fill(_meshes.size() - 1)
+
+
+## Metres from a chunk's nearest edge to the middle of the king's gate.
+func _gap_to_gate(corner: Vector3) -> float:
+	var gate := gate_transform().origin
+	return Vector2(gate.x, gate.z).distance_to(Vector2(clampf(gate.x, corner.x, corner.x + CHUNK), clampf(gate.z, corner.z, corner.z + CHUNK)))
+
+
+## Where the king's gate stands: its threshold, with -z leading into the mountain.
+func gate_transform() -> Transform3D:
+	var gate: Dictionary = layout.data["gate"]
+	var at: Array = gate["position"]
+	return Transform3D(Basis(Vector3.UP, deg_to_rad(gate["turn"])), Vector3(at[0], at[1], at[2]))
 
 
 func _process(_delta: float) -> void:
@@ -132,7 +156,7 @@ func _process(_delta: float) -> void:
 		var nearest := _last_eye.clamp(corner, corner + box.size)
 		var gap := _last_eye.distance_to(nearest)
 		var lod := 0
-		while lod < LOD_RANGE.size() and gap > LOD_RANGE[lod]:
+		while lod < LOD_RANGE.size() and gap > LOD_RANGE[lod] and not _always_fine[k]:
 			lod += 1
 		if lod != _chunk_lod[k]:
 			_chunk_lod[k] = lod
@@ -188,11 +212,25 @@ func _grid_mesh(spacing: int) -> ArrayMesh:
 	return mesh
 
 
+## The heights again, with nothing at all where a doorway leads into the rock.
+func _heights_with_doorways() -> PackedFloat32Array:
+	var solid := _heights.duplicate()
+	var to_gate := gate_transform().affine_inverse()
+	var middle := gate_transform().origin
+	for j in range(int(middle.z + HALF) - 45, int(middle.z + HALF) + 45):
+		for i in range(int(middle.x + HALF) - 45, int(middle.x + HALF) + 45):
+			var at := to_gate * Vector3(i - HALF, middle.y, j - HALF)
+			for hole: Array in layout.data["gate"]["holes"]:
+				if at.x > hole[0] and at.x < hole[2] and -at.z > hole[1] and -at.z < hole[3]:
+					solid[j * SIZE + i] = NAN
+	return solid
+
+
 func _build_collision() -> void:
 	var shape := HeightMapShape3D.new()
 	shape.map_width = SIZE
 	shape.map_depth = SIZE
-	shape.map_data = _heights
+	shape.map_data = _heights_with_doorways()
 	var body := StaticBody3D.new()
 	var collider := CollisionShape3D.new()
 	collider.shape = shape

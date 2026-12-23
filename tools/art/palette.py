@@ -19,6 +19,10 @@ ACCENTS = ["#fff0b8", "#ffd060", "#ff9c34", "#e8601e", "#a8321a", "#e9dfb6", "#c
 # Bridges between colours the picture itself jumps across: haze, cloud and stone at night.
 BRIDGES = ["#1c1a3c", "#34315a", "#4b4470", "#5d5470", "#6c6178", "#81758a", "#968a98", "#6e6b52", "#8b8566",
            "#3c5650", "#567066", "#1d1b2b"]
+# Colours the picture has no use for but the king's tomb does: ghost fire, frost, wine.
+# They come on top of the sampled ones.
+TOMB = ["#06282c", "#0b4548", "#13696a", "#259590", "#52c4b2", "#97ecd0", "#dcffec", "#35609a", "#6ba3d6", "#b9e0f4",
+        "#4e0c1c", "#7c1a26"]
 
 
 def srgb_to_oklab(rgb):
@@ -78,7 +82,8 @@ def main():
     lab = srgb_to_oklab((keys + 0.5) / 40.0)
     accents = np.array([[int(a[i:i + 2], 16) / 255.0 for i in (1, 3, 5)] for a in ACCENTS + BRIDGES])
     centers = kmeans(lab, counts ** 0.55, args.count - len(accents), np.random.default_rng(7))
-    colours = np.vstack([oklab_to_srgb(centers), accents])
+    tomb = np.array([[int(a[i:i + 2], 16) / 255.0 for i in (1, 3, 5)] for a in TOMB])
+    colours = np.vstack([oklab_to_srgb(centers), accents, tomb])
     labs = srgb_to_oklab(colours)
     order = np.argsort(labs[:, 0])
     colours = colours[order]

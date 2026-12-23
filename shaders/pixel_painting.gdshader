@@ -10,6 +10,10 @@ uniform vec3 palette_rgb[96];
 uniform int palette_size = 0;
 uniform int brush_size : hint_range(0, 3) = 1;
 uniform float dither : hint_range(0.0, 1.0) = 0.6;
+/// Reddens the edges when the player is hurt.
+uniform float pain : hint_range(0.0, 1.0) = 0.0;
+/// Fades the picture out, one palette step at a time.
+uniform float dark : hint_range(0.0, 1.0) = 0.0;
 
 vec3 to_oklab(vec3 c) {
 	c = mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
@@ -55,6 +59,11 @@ vec3 brushed(ivec2 p, ivec2 limit) {
 void fragment() {
 	ivec2 p = ivec2(FRAGCOORD.xy);
 	vec3 c = brushed(p, textureSize(screen, 0) - 1);
+	if (pain + dark > 0.0) {
+		vec2 out_there = (vec2(p) / vec2(textureSize(screen, 0)) - 0.5) * 2.0;
+		c = mix(c, vec3(0.42, 0.05, 0.06), pain * smoothstep(0.55, 1.35, length(out_there)) * 0.85);
+		c *= 1.0 - dark;
+	}
 	if (palette_size > 1) {
 		vec3 lab = to_oklab(clamp(c, 0.0, 1.0));
 		const vec3 weight = vec3(1.0, 1.35, 1.35);

@@ -29,6 +29,9 @@ PREVIEW = {
     "thatch": "#978555", "bark": "#3e251f", "fir": "#28331f", "fir_far": "#28331f", "leaves": "#5b6331", "leaves_far": "#4a572b",
     "skin": "#a86c3e", "leather": "#684f2f", "sleeve": "#27323d", "steel": "#8a8275", "torch_wood": "#502f26",
     "ember": "#ff9c34", "grip": "#3e251f",
+    "gate_stone": "#726773", "carved_stone": "#8a8275", "statue_stone": "#81758a", "tomb_floor": "#5d5470", "tomb_dark": "#13070b",
+    "cliff_rock": "#494564", "gilded": "#d79654", "bronze_door": "#567066", "gold": "#ffd060", "canvas": "#a19988", "crate": "#6b392a",
+    "charcoal": "#151917", "wool_red": "#6b392a",
 }
 
 
@@ -41,7 +44,7 @@ def material(name):
     mat = bpy.data.materials.get(name)
     if mat is None:
         mat = bpy.data.materials.new(name)
-        colour = hex_colour(PREVIEW[name])
+        colour = hex_colour(PREVIEW.get(name, "#81758a"))
         mat.diffuse_color = colour
         if mat.node_tree:
             shader = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
@@ -260,8 +263,9 @@ def fresh_scene():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
-def export(name, objects, solid=()):
-    """Save an editable .blend and the .glb the game loads. Objects in `solid` get collision."""
+def export(name, objects, solid=(), unseen=()):
+    """Save an editable .blend and the .glb the game loads. Objects in `solid` get collision;
+    those in `unseen` are nothing but collision."""
     os.makedirs(MODELS, exist_ok=True)
     os.makedirs(BLENDS, exist_ok=True)
     # Only the scene: a normal save also stores the window layout, with your home folder in it.
@@ -269,6 +273,8 @@ def export(name, objects, solid=()):
     for thing in objects:
         if thing in solid:
             thing.name = thing.name + "-col"
+        elif thing in unseen:
+            thing.name = thing.name + "-colonly"
     bpy.ops.object.select_all(action="DESELECT")
     for thing in objects:
         thing.select_set(True)

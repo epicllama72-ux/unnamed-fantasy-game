@@ -7,115 +7,12 @@ import math
 import os
 import sys
 
-import bmesh
 import bpy
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import TAU, Kit, export, fresh_scene  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
-
-GOLDEN = math.pi * (3 - math.sqrt(5))
-
-
-# --- flesh ---------------------------------------------------------------------------------
-def fused(parts, voxel=0.17, smooth=4, faces=2600):
-    """Melt rounded cones (p0, r0, p1, r1) into a single smooth skin."""
-    verts, polys = [], []
-    for p0, r0, p1, r1 in parts:
-        bm = bmesh.new()
-        for p, r in ((p0, r0), (p1, r1)):
-            for i in range(70):
-                z = 1 - 2 * (i + 0.5) / 70
-                q = math.sqrt(1 - z * z)
-                bm.verts.new(Vector(p) + Vector((q * math.cos(GOLDEN * i), q * math.sin(GOLDEN * i), z)) * r)
-        inside = bmesh.ops.convex_hull(bm, input=bm.verts[:])["geom_interior"]
-        bmesh.ops.delete(bm, geom=[g for g in inside if isinstance(g, bmesh.types.BMVert)], context="VERTS")
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-        bm.verts.index_update()
-        base = len(verts)
-        verts += [v.co.copy() for v in bm.verts]
-        polys += [[base + v.index for v in f.verts] for f in bm.faces]
-        bm.free()
-    mesh = bpy.data.meshes.new("flesh")
-    mesh.from_pydata(verts, [], polys)
-    thing = bpy.data.objects.new("flesh", mesh)
-    bpy.context.scene.collection.objects.link(thing)
-    remesh = thing.modifiers.new("fuse", "REMESH")
-    remesh.mode, remesh.voxel_size = "VOXEL", voxel
-    soften = thing.modifiers.new("soften", "SMOOTH")
-    soften.factor, soften.iterations = 0.5, smooth
-    count = len(thing.evaluated_get(bpy.context.evaluated_depsgraph_get()).data.polygons)
-    fewer = thing.modifiers.new("fewer", "DECIMATE")
-    fewer.ratio = min(1.0, faces / max(count * 2, 1))
-    done = bpy.data.meshes.new_from_object(thing.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-    bpy.data.objects.remove(thing)
-    return done
-
-
-def lay_flesh(k, mesh, mat="skin", tone=0.5):
-    for poly in mesh.polygons:
-        vs = [mesh.vertices[i] for i in poly.vertices]
-        n = poly.normal
-        flat = max(range(3), key=lambda a: abs(n[a]))
-        u, v = [(1, 2), (0, 2), (0, 1)][flat]
-        k.face([p.co for p in vs], mat, [(p.co[u], p.co[v]) for p in vs], tone, normals=[p.normal for p in vs])
-
-
-def pebble(k, centre, axes, mat, tone, sides=8, rings=5):
-    """A small ellipsoid; `axes` are its three half-axes as vectors."""
-    a, b, c = map(Vector, axes)
-
-    def at(i, j):
-        phi, th = math.pi * j / rings, TAU * i / sides
-        d = (math.sin(phi) * math.cos(th), math.sin(phi) * math.sin(th), math.cos(phi))
-        n = a.normalized() * d[0] / a.length + b.normalized() * d[1] / b.length + c.normalized() * d[2] / c.length
-        return Vector(centre) + a * d[0] + b * d[1] + c * d[2], n.normalized()
-
-    flip = a.cross(b).dot(c) < 0
-    for j in range(rings):
-        for i in range(sides):
-            q = [at(i, j + 1), at(i + 1, j + 1), at(i + 1, j), at(i, j)]
-            q = q[:3] if j == 0 else (q[1:] if j == rings - 1 else q)
-            q = q[::-1] if flip else q
-            k.face([p for p, _ in q], mat, [(p.x, p.z) for p, _ in q], tone, normals=[n for _, n in q])
-
-
-def tube(k, profile, sides, mat, tone=0.5, wobble=None, squash=1.0, arc=1.0):
-    """Smooth skin around local +z through (height, radius) rings."""
-    rows, run, runs = [], 0.0, [0.0]
-    for j, (z, r) in enumerate(profile):
-        rows.append([])
-        for i in range(sides):
-            a = TAU * i / sides
-            q = r * (wobble(a, z) if wobble else 1.0)
-            rows[-1].append(Vector((math.cos(a) * q, math.sin(a) * q * squash, z)))
-        if j:
-            run += math.hypot(z - profile[j - 1][0], r - profile[j - 1][1])
-            runs.append(run)
-    widest = max(r for _, r in profile)
-
-    def normal(j, i):
-        lo, hi = max(j - 1, 0), min(j + 1, len(rows) - 1)
-        n = (rows[j][(i + 1) % sides] - rows[j][i - 1]).cross(rows[hi][i % sides] - rows[lo][i % sides])
-        return n.normalized() if n.length > 1e-6 else Vector((0, 0, 1 if j else -1))
-
-    for j in range(len(rows) - 1):
-        for i in range(sides):
-            m = (i + 1) % sides
-            pts = [rows[j][i], rows[j][m], rows[j + 1][m], rows[j + 1][i]]
-            uv = [(TAU * widest * (i + di) / sides, runs[j + dj]) for di, dj in ((0, 0), (1, 0), (1, 1), (0, 1))]
-            nn = [normal(j, i), normal(j, m), normal(j + 1, m), normal(j + 1, i)]
-            keep = [0, 1, 2, 3] if profile[j][1] > 1e-4 and profile[j + 1][1] > 1e-4 else ([1, 2, 3] if profile[j][1] <= 1e-4 else [0, 1, 2])
-            k.face([pts[c] for c in keep], mat, [uv[c] for c in keep], tone, normals=[nn[c] for c in keep])
-
-
-def aim(direction, near=(1, 0, 0)):
-    """Rotation whose +z runs along `direction` and whose +x stays close to `near`."""
-    z = Vector(direction).normalized()
-    x = (Vector(near) - z * z.dot(Vector(near))).normalized()
-    y = z.cross(x)
-    return Matrix((x, y, z)).transposed().to_4x4()
-
+from sculpt import aim, fused, lay_flesh, pebble, tube  # noqa: E402
 
 # --- the fist --------------------------------------------------------------------------------
 def fist(bar, first, forearm, wrist, lefty=False):
@@ -190,59 +87,185 @@ def finish(kit, pivot):
     return thing
 
 
-# --- right arm: the sword -----------------------------------------------------------------------
+# --- right arm, and what it can hold -----------------------------------------------------------------
+GRIP = Matrix.Translation((27.5, 54.0, -15.4)) @ aim((0.32, 0.50, 0.82))
+PIVOT = (40, 32, -32)
+
+
 def sword_arm():
     k = Kit("SwordArm", 4)
-    grip = Matrix.Translation((27.5, 54.0, -15.4)) @ aim((0.32, 0.50, 0.82))
-    inward = grip.inverted().to_3x3()
+    inward = GRIP.inverted().to_3x3()
     parts, nails, wrist, forearm = fist(1.45, 64, inward @ Vector((0.52, -0.60, -0.61)), (5.3, -3.9, -4.3))
-    with k.at(matrix=grip):
+    with k.at(matrix=GRIP):
         lay_fist(k, parts, nails)
-
-        # Blade: two broad bevels meeting at a bright central ridge.
-        steps = [(7.2, 2.15), (14, 2.10), (24, 2.02), (34, 1.92), (44, 1.80), (52, 1.64), (57, 1.30), (60.5, 0.72), (62.6, 0.05)]
-        for (z0, w0), (z1, w1) in zip(steps[:-1], steps[1:]):
-            for near in (-1, 1):
-                def across(w, z):
-                    d = 0.46 * min(1.0, w / 1.4) * near
-                    return [Vector((-w, 0, z)), Vector((-0.16 * w, d, z)), Vector((0.16 * w, d, z)), Vector((w, 0, z))]
-                a, b = across(w0, z0), across(w1, z1)
-                for i, tone in enumerate((0.50, 1.0, 0.16)):
-                    q = [a[i], a[i + 1], b[i + 1], b[i]]
-                    uv = [(p.x, p.z) for p in q]
-                    k.face(q if near < 0 else q[::-1], "steel", uv if near < 0 else uv[::-1], tone, shades=[0.95] * 4)
-
-        # Guard: a bar that dips toward the blade at its ends, with a knop on each.
-        def bar(t):
-            return Vector((t * 8.6, 0, 6.35 + 0.75 * t * t))
-        for i in range(-6, 6):
-            p, q = bar(i / 6), bar((i + 1) / 6)
-            r0, r1 = (0.62 + 0.42 * (1 - abs(v / 6)) ** 1.5 for v in (i, i + 1))
-            with k.at(*p, matrix=aim(q - p, (0, 0, 1))):
-                tube(k, [(0, r0), ((q - p).length, r1)], 10, "bronze", 0.55)
-        for s in (-1, 1):
-            tip = bar(s)
-            pebble(k, tip, ((1.15, 0, 0.1), (0, 1.05, 0), (0, 0, 1.15)), "bronze", 0.8)
-            for up in (-1, 1):
-                pebble(k, tip + Vector((-s * 0.7, 0, up * 1.0)), ((0.55, 0, 0), (0, 0.6, 0), (0, 0, 0.6)), "bronze", 0.7, 7, 4)
-        k.box(0, 0, 5.4, 3.4, 2.1, 2.0, "bronze", cell=9, tone=0.5)
-        tube(k, [(-6.4, 1.25), (-3, 1.5), (2, 1.5), (5.6, 1.35)], 12, "grip", 0.5)
-        # Pommel: a knotted ball held by a collar.
-        tube(k, [(-6.9, 1.2), (-6.6, 1.75), (-6.2, 1.75), (-5.9, 1.2)], 14, "bronze", 0.7)
-        pebble(k, (0, 0, -8.7), ((2.25, 0, 0), (0, 2.0, 0), (0, 0, 2.15)), "bronze", 0.45, 14, 9)
-        for i in range(9):
-            a = TAU * i / 9
-            d = Vector((math.cos(a) * 1.62, math.sin(a) * 1.45, -8.7 + 1.0 * (-1) ** i))
-            pebble(k, d, ((0.55, 0, 0), (0, 0.55, 0), (0, 0, 0.55)), "bronze", 0.95, 6, 4)
-
         # Bracer: tooled leather with rolled rims, wrapping the forearm from the wrist back.
         with k.at(*(wrist + forearm * 1.5), matrix=aim(forearm, (0, 0, 1))):
-            profile = [(0.0, 3.75), (0.2, 4.05), (3, 4.15), (8, 4.7), (14, 5.35), (20, 5.9), (30, 6.5), (42, 7.0)]
+            profile = [(0.0, 3.75), (0.2, 4.05), (3, 4.15), (8, 4.7), (14, 5.35), (20, 5.9), (30, 6.5), (42, 7.0), (62, 7.7), (84, 8.4)]
             tube(k, profile, 28, "leather", 0.5, squash=0.90)
             for z, r, fat, tone in ((0.0, 3.95, 0.42, 0.95), (1.15, 4.05, 0.24, 0.7), (9.6, 4.95, 0.36, 0.9), (10.7, 5.05, 0.22, 0.6), (20.5, 6.0, 0.4, 0.85)):
                 ring = [(z + fat * math.sin(a), r + fat * math.cos(a)) for a in (-1.5, -0.8, 0.0, 0.8, 1.5)]
                 tube(k, ring, 28, "bronze", tone, squash=0.90)
-    return finish(k, (40, 32, -32))
+    return finish(k, PIVOT)
+
+
+# Each weapon is drawn in centimetres round its grip: +z up the blade, +x its right hand side.
+def bevelled(k, steps, mat, tones, thick=0.46):
+    """A blade from (height, half-width) steps: two broad bevels meeting at a bright central ridge."""
+    for (z0, w0), (z1, w1) in zip(steps[:-1], steps[1:]):
+        for near in (-1, 1):
+            def across(w, z):
+                d = thick * min(1.0, w / 1.4) * near
+                return [Vector((-w, 0, z)), Vector((-0.16 * w, d, z)), Vector((0.16 * w, d, z)), Vector((w, 0, z))]
+            a, b = across(w0, z0), across(w1, z1)
+            for i, tone in enumerate(tones):
+                q = [a[i], a[i + 1], b[i + 1], b[i]]
+                uv = [(p.x, p.z) for p in q]
+                k.face(q if near < 0 else q[::-1], mat, uv if near < 0 else uv[::-1], tone, shades=[0.95] * 4)
+
+
+def travellers_sword(k):
+    bevelled(k, [(7.2, 2.15), (14, 2.10), (24, 2.02), (34, 1.92), (44, 1.80), (52, 1.64), (57, 1.30), (60.5, 0.72), (62.6, 0.05)], "steel", (0.50, 1.0, 0.16))
+
+    # Guard: a bar that dips toward the blade at its ends, with a knop on each.
+    def bar(t):
+        return Vector((t * 8.6, 0, 6.35 + 0.75 * t * t))
+    for i in range(-6, 6):
+        p, q = bar(i / 6), bar((i + 1) / 6)
+        r0, r1 = (0.62 + 0.42 * (1 - abs(v / 6)) ** 1.5 for v in (i, i + 1))
+        with k.at(*p, matrix=aim(q - p, (0, 0, 1))):
+            tube(k, [(0, r0), ((q - p).length, r1)], 10, "bronze", 0.55)
+    for s in (-1, 1):
+        tip = bar(s)
+        pebble(k, tip, ((1.15, 0, 0.1), (0, 1.05, 0), (0, 0, 1.15)), "bronze", 0.8)
+        for up in (-1, 1):
+            pebble(k, tip + Vector((-s * 0.7, 0, up * 1.0)), ((0.55, 0, 0), (0, 0.6, 0), (0, 0, 0.6)), "bronze", 0.7, 7, 4)
+    k.box(0, 0, 5.4, 3.4, 2.1, 2.0, "bronze", cell=9, tone=0.5)
+    tube(k, [(-6.4, 1.25), (-3, 1.5), (2, 1.5), (5.6, 1.35)], 12, "grip", 0.5)
+    # Pommel: a knotted ball held by a collar.
+    tube(k, [(-6.9, 1.2), (-6.6, 1.75), (-6.2, 1.75), (-5.9, 1.2)], 14, "bronze", 0.7)
+    pebble(k, (0, 0, -8.7), ((2.25, 0, 0), (0, 2.0, 0), (0, 0, 2.15)), "bronze", 0.45, 14, 9)
+    for i in range(9):
+        a = TAU * i / 9
+        d = Vector((math.cos(a) * 1.62, math.sin(a) * 1.45, -8.7 + 1.0 * (-1) ** i))
+        pebble(k, d, ((0.55, 0, 0), (0, 0.55, 0), (0, 0, 0.55)), "bronze", 0.95, 6, 4)
+
+
+def last_stone(k):
+    """The mason's setting maul: a block of his own limestone, strapped to an ash haft."""
+    knots = lambda a, z: 1 + 0.04 * math.sin(3 * a + z * 0.4)
+    tube(k, [(-15, 0.0), (-14.8, 1.55), (-8, 1.45), (2, 1.45), (16, 1.55), (31, 1.7), (43.5, 1.8), (43.6, 0.0)], 12, "timber", 0.5, wobble=knots)
+    for z in (-10.5, 12.0, 15.0):
+        tube(k, [(z - 1.0, 1.55), (z - 0.8, 1.85), (z + 0.8, 1.85), (z + 1.0, 1.55)], 12, "leather", 0.6)
+    chamfer = [(-10.2, 3.9), (-9.0, 5.2), (9.0, 5.2), (10.2, 3.9)]  # along x: half-size of the head
+    for (x0, h0), (x1, h1) in zip(chamfer[:-1], chamfer[1:]):
+        for turn in range(4):
+            with k.at(0, 0, 35.5, matrix=Matrix.Rotation(math.radians(90 * turn), 4, "X")):
+                k.face([(x0, -h0, -h0), (x1, -h1, -h1), (x1, -h1, h1), (x0, -h0, h0)], "maul_stone", [(x0, -h0), (x1, -h1), (x1, h1), (x0, h0)], 0.5 + 0.12 * (turn % 2))
+    for s in (-1, 1):
+        q = [(s * 10.2, -3.9, 31.6), (s * 10.2, 3.9, 31.6), (s * 10.2, 3.9, 39.4), (s * 10.2, -3.9, 39.4)]
+        k.face(q if s > 0 else q[::-1], "maul_stone", tone=0.8)
+        for turn in range(4):  # iron straps
+            with k.at(0, 0, 35.5, matrix=Matrix.Rotation(math.radians(90 * turn), 4, "X")):
+                k.face([(s * 5.6 - 1.1, -5.45, -5.45), (s * 5.6 + 1.1, -5.45, -5.45), (s * 5.6 + 1.1, -5.45, 5.45), (s * 5.6 - 1.1, -5.45, 5.45)], "iron", tone=0.7)
+                pebble(k, (s * 5.6, -5.5, 3.0), ((0.6, 0, 0), (0, 0.4, 0), (0, 0, 0.6)), "iron", 0.95, 6, 4)
+    for x, z in ((-2.2, 37.4), (-2.2, 34.6), (0.2, 37.4), (0.2, 34.6), (2.4, 36.0)):  # his mark
+        k.box(x, -5.3, z - 1.1, 0.7, 0.3, 2.2, "tomb_dark", cell=9)
+
+
+def hemlock(k):
+    """The cook's cleaver, its edge stained by the last thing it chopped."""
+    tube(k, [(-7.6, 0.0), (-7.4, 1.65), (-5, 1.35), (0, 1.5), (5.6, 1.4), (7.2, 1.3)], 12, "timber", 0.6)
+    for z in (-3.8, 0.5, 4.8):
+        pebble(k, (0, -1.45, z), ((0.42, 0, 0), (0, 0.22, 0), (0, 0, 0.42)), "bronze", 0.9, 6, 4)
+    outline = [(-1.6, 7.0), (1.9, 7.0), (2.1, 31.5), (-0.6, 33.2), (-7.4, 32.2), (-8.6, 27.0), (-8.2, 12.0), (-5.2, 8.6)]
+    edge = [(1.6, 7.6), (1.7, 31.0), (-6.4, 31.4), (-7.0, 13.0)]
+    for near in (-1, 1):
+        body = [(1.9, 0.42 * near, 7.0), (2.1, 0.42 * near, 31.5), (-0.6, 0.36 * near, 33.2), (-6.2, 0.24 * near, 31.4), (-6.8, 0.24 * near, 13.0), (-1.6, 0.42 * near, 7.0)]
+        k.face(body[::-1] if near > 0 else body, "steel", tone=0.42)
+        hone = [(-6.2, 0.24 * near, 31.4), (-7.4, 0.0, 32.2), (-8.6, 0.0, 27.0), (-8.2, 0.0, 12.0), (-6.8, 0.24 * near, 13.0)]
+        k.face(hone[::-1] if near > 0 else hone, "venom_edge", tone=0.8)
+        heel = [(-6.8, 0.24 * near, 13.0), (-8.2, 0.0, 12.0), (-5.2, 0.0, 8.6), (-1.6, 0.42 * near, 7.0)]
+        k.face(heel[::-1] if near > 0 else heel, "steel", tone=0.7)
+        pebble(k, (-0.2, 0.42 * near, 29.4), ((1.0, 0, 0), (0, 0.06, 0), (0, 0, 1.0)), "tomb_dark", 0.1, 9, 4)
+        for i, (x, z, r) in enumerate(((-3.4, 24.0, 1.5), (-2.0, 15.5, 1.1), (-4.4, 18.5, 0.9), (0.2, 21.5, 0.8))):
+            pebble(k, (x, 0.34 * near, z), ((r, 0, 0), (0, 0.05, 0), (0, 0, r * 1.5)), "stain", 0.5, 8, 4)
+    k.face([(1.9, -0.42, 7.0), (1.9, 0.42, 7.0), (2.1, 0.42, 31.5), (2.1, -0.42, 31.5)], "steel", tone=0.9)
+    k.face([(2.1, -0.42, 31.5), (2.1, 0.42, 31.5), (-0.6, 0.36, 33.2), (-0.6, -0.36, 33.2)], "steel", tone=0.8)
+
+
+def winterkeep(k):
+    """The captain's axe. Frost has never left it."""
+    tube(k, [(-17, 0.0), (-16.6, 1.9), (-15.2, 1.9), (-14.6, 1.35), (0, 1.42), (30, 1.35), (54, 1.25), (57.5, 0.8), (58.5, 0.0)], 12, "timber", 0.35)
+    for i in range(9):
+        z = -11.5 + i * 2.3
+        if z < -6 or z > 5:
+            tube(k, [(z, 1.42), (z + 0.3, 1.68), (z + 1.5, 1.68), (z + 1.8, 1.42)], 10, "leather", 0.4 + 0.2 * (i % 2))
+    tube(k, [(41.5, 1.5), (42.0, 2.2), (53.0, 2.2), (53.6, 1.5)], 12, "iron", 0.7)
+    crescent = [(-2.0, 51.5), (-7.0, 53.5), (-12.5, 58.0), (-15.4, 53.0), (-16.6, 46.0), (-15.6, 38.5), (-12.6, 32.0), (-9.0, 38.0), (-6.2, 42.0), (-2.0, 43.5)]
+    core = [(-2.0, 51.5), (-7.0, 52.5), (-11.2, 54.6), (-13.0, 50.6), (-13.8, 46.0), (-13.2, 40.6), (-11.6, 36.0), (-8.6, 39.4), (-6.0, 42.6), (-2.0, 43.5)]
+    for near in (-1, 1):
+        mid = (-6.8, 0.95 * near, 47.4)
+        pts = [(x, 0.40 * near, z) for x, z in core]
+        for p, q in zip(pts[:-1], pts[1:]):
+            k.face([mid, p, q] if near > 0 else [mid, q, p], "frost_steel", tone=0.4)
+        for i in range(1, 8):
+            q = [(core[i][0], 0.40 * near, core[i][1]), (crescent[i][0], 0.0, crescent[i][1]), (crescent[i + 1][0], 0.0, crescent[i + 1][1]), (core[i + 1][0], 0.40 * near, core[i + 1][1])]
+            k.face(q if near > 0 else q[::-1], "frost_steel", tone=0.95)
+        for a, c, r in ((-9.0, 49.5, 0.5), (-10.4, 45.0, 0.6), (-8.2, 43.6, 0.4)):  # rime
+            pebble(k, (a, 0.7 * near, c), ((r, 0, 0), (0, 0.3, 0), (0, 0, r)), "frost_steel", 1.0, 6, 4)
+    for s, z0, z1 in ((1, 50.5, 44.5),):  # the spike behind
+        tip = (9.2, 0, 46.6)
+        ring = [(2.0, -1.3, z1), (2.0, 1.3, z1), (2.0, 1.3, z0), (2.0, -1.3, z0)]
+        for i in range(4):
+            k.face([ring[i], ring[(i + 1) % 4], tip][::-1], "frost_steel", tone=0.4 + 0.15 * i)
+    for i in range(5):  # icicles under the head
+        x = -3.4 - i * 1.7
+        with k.at(x, 0, 41.2 - i * 1.4):
+            k.lathe(0, 0, [(0.0, -2.4 - 1.3 * (i % 2)), (0.42, 0.3), (0.0, 0.6)], 5, "frost_steel", tone=1.0)
+
+
+def wrens_spoon(k):
+    """A silver serving spoon, dug down to a point. It has moved more stone than the maul."""
+    for i in range(7):  # rag wound round the handle, long since shaped to a smaller hand
+        z = -6.6 + i * 1.75
+        tube(k, [(z, 0.9), (z + 0.35, 1.32), (z + 1.4, 1.32), (z + 1.75, 0.9)], 9, "linen", 0.4 + 0.25 * (i % 2))
+    tube(k, [(-8.6, 0.0), (-8.4, 1.1), (-7.6, 1.2), (-6.4, 0.7), (6, 0.62), (14, 0.52), (19.5, 0.60)], 8, "silver", 0.7, squash=0.6)
+    rows = [(18.8, 0.55, 0.0), (20.6, 1.9, 0.35), (23.2, 2.75, 0.75), (26.2, 2.7, 0.85), (28.8, 1.9, 0.55), (31.2, 0.75, 0.18), (32.8, 0.03, 0.0)]
+    for (z0, w0, d0), (z1, w1, d1) in zip(rows[:-1], rows[1:]):
+        for i in range(6):
+            f0, f1 = -1 + i / 3, -1 + (i + 1) / 3
+            pt = lambda f, w, d, z, back: Vector((f * w, d * (1 - f * f) * 1.4 + (0.18 if back else 0), z))
+            front = [pt(f0, w0, d0, z0, False), pt(f1, w0, d0, z0, False), pt(f1, w1, d1, z1, False), pt(f0, w1, d1, z1, False)]
+            k.face(front, "silver", tone=0.35 + 0.12 * i)
+            back = [pt(f0, w0, d0, z0, True), pt(f1, w0, d0, z0, True), pt(f1, w1, d1, z1, True), pt(f0, w1, d1, z1, True)]
+            k.face(back[::-1], "silver", tone=0.8)
+    with k.at(0, -0.62, 12.0, matrix=Matrix.Scale(1.0, 4)):  # a wren on the stem
+        k.face([(-0.9, 0, -0.2), (-0.3, 0, -0.9), (0.6, 0, -0.8), (1.1, 0, 0.0), (0.4, 0, 0.5), (-0.5, 0, 0.5)], "gold", tone=0.8)
+        k.face([(0.8, 0, -0.1), (1.6, 0, 1.3), (1.0, 0, 1.4), (0.5, 0, 0.3)], "gold", tone=0.6)
+
+
+def beloved(k):
+    """The king's own sword, lit from inside by whatever kept him up."""
+    bevelled(k, [(9.0, 2.75), (20, 2.7), (34, 2.6), (48, 2.45), (60, 2.25), (68, 1.9), (73, 1.1), (76, 0.05)], "ghost_steel", (0.55, 1.0, 0.25), 0.55)
+    for near in (-1, 1):  # letters down the ridge
+        for i in range(9):
+            z = 14 + i * 5.4
+            k.box(0, near * 0.60, z, 0.34, 0.12, 2.6, "ghost_light", cell=9)
+            k.box(0.5 * (-1) ** i, near * 0.60, z + 0.9, 0.8, 0.12, 0.34, "ghost_light", cell=9)
+    for s in (-1, 1):  # a guard like two halves of a crown
+        for x, h in ((2.0, 3.4), (4.6, 2.6), (7.2, 3.6)):
+            k.lathe(s * x, 0, [(0.95, 6.4), (0.85, 7.6), (0.0, 7.4 + h)], 6, "gold", tone=0.8)
+        with k.at(0, 0, 6.2, matrix=aim((s, 0, 0.06), (0, 0, 1))):
+            tube(k, [(0, 1.15), (8.0, 0.95), (9.6, 0.0)], 10, "gold", 0.6)
+    k.box(0, 0, 5.2, 3.8, 2.4, 2.6, "gold", cell=9, tone=0.5)
+    pebble(k, (0, -1.35, 6.5), ((0.85, 0, 0), (0, 0.5, 0), (0, 0, 0.85)), "wine", 0.9, 8, 5)
+    tube(k, [(-7.0, 1.3), (-3, 1.5), (2, 1.5), (5.4, 1.4)], 12, "robe_red", 0.4)
+    tube(k, [(-8.0, 1.0), (-7.6, 1.8), (-7.0, 1.8), (-6.6, 1.2)], 12, "gold", 0.7)
+    pebble(k, (0, 0, -9.8), ((2.1, 0, 0), (0, 2.1, 0), (0, 0, 2.2)), "gold", 0.6, 12, 8)
+    pebble(k, (0, -1.7, -9.8), ((0.9, 0, 0), (0, 0.7, 0), (0, 0, 0.9)), "wine", 0.9, 8, 5)
+
+
+WEAPONS = {"Sword": travellers_sword, "LastStone": last_stone, "Hemlock": hemlock, "Winterkeep": winterkeep, "WrensSpoon": wrens_spoon, "Beloved": beloved}
 
 
 # --- left arm: the torch --------------------------------------------------------------------------
@@ -284,6 +307,27 @@ def torch_arm():
 
 
 fresh_scene()
-sword = sword_arm()
+arm = sword_arm()
 torch, flame = torch_arm()
-export("hands", [sword, torch, flame])
+held = []
+for name, draw in WEAPONS.items():
+    k = Kit(name, 20)
+    with k.at(matrix=GRIP):
+        draw(k)
+    weapon = finish(k, PIVOT)
+    weapon.parent = arm
+    weapon.location = (0, 0, 0)
+    held.append(weapon)
+export("hands", [arm, torch, flame, *held])
+
+# The same weapons as you find them: grip at the origin, blade along +y, in metres.
+for name, draw in WEAPONS.items():
+    fresh_scene()
+    k = Kit("Model", 20)
+    with k.at(matrix=Matrix.Rotation(math.radians(-90), 4, "X")):
+        draw(k)
+    thing = k.build(reach=3.6, rays=20, ground=False, floor=0.2)
+    thing.data.transform(Matrix.Scale(0.01, 4))
+    for loop in thing.data.uv_layers[0].data:
+        loop.uv = loop.uv * 0.01
+    export("weapon_" + "".join("_" + c.lower() if c.isupper() else c for c in name).lstrip("_"), [thing])

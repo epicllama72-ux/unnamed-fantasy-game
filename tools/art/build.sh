@@ -3,7 +3,8 @@
 #   tools/art/build.sh                      all of it, in parallel
 #   tools/art/build.sh terrain castle       only those
 #   tools/art/build.sh village:barn,well    only those village models
-# Parts: textures font sky terrain castle village trees hands
+#   tools/art/build.sh tomb:crypt,chapel    only those rooms of the tomb
+# Parts: textures font sky terrain castle village trees hands gate monsters tomb sounds
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 BLENDER="${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}"
@@ -23,12 +24,13 @@ start() {
 	names+=("$label") pids+=($!)
 }
 
-[ $# -eq 0 ] && set -- textures font sky terrain castle village trees hands
+[ $# -eq 0 ] && set -- textures font sky terrain castle village trees hands gate monsters tomb sounds
 for part in "$@"; do
 	only="${part#*:}"
 	case "$part" in
 		textures) start textures "$PYTHON" tools/art/textures.py ;;
 		font) start font "$PYTHON" tools/art/font.py ;;
+		sounds) start sounds "$PYTHON" tools/art/sounds.py ;;
 		terrain) start terrain "$PYTHON" tools/art/terrain.py ;;
 		sky) start sky "$PYTHON" tools/art/sky.py ;;
 		castle) start castle blend castle ;;
@@ -38,7 +40,17 @@ for part in "$@"; do
 			start props blend village abbey bridge fence field_wall haystack well ;;
 		trees) start trees blend trees ;;
 		hands) start hands blend hands ;;
-		village:*|trees:*|hands:*) start "${part%%:*}-$only" blend "${part%%:*}" ${only//,/ } ;;
+		gate) start gate blend gate ;;
+		monsters) for each in skeleton spider wraith; do start "$each" blend monsters "$each"; done ;;
+		tomb)
+			start tomb1 blend tomb vestibule descent narrow_way
+			start tomb2 blend tomb feast_hall
+			start tomb3 blend tomb kitchen larder nest
+			start tomb4 blend tomb crypt workshop
+			start tomb5 blend tomb chapel wrens_tunnel bell_shaft
+			start tomb6 blend tomb court gifts throne_hall
+			start tomb7 blend tomb props ;;
+		village:*|trees:*|hands:*|monsters:*|tomb:*) start "${part%%:*}-$only" blend "${part%%:*}" ${only//,/ } ;;
 		*) echo "unknown part: $part" >&2; exit 2 ;;
 	esac
 done

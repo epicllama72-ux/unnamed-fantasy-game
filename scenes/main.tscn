@@ -6,6 +6,11 @@
 [ext_resource type="Texture2D" path="res://assets/terrain/relief.png" id="relief"]
 [ext_resource type="JSON" path="res://assets/terrain/layout.json" id="layout"]
 [ext_resource type="Material" path="res://assets/materials/ground.tres" id="ground_material"]
+[ext_resource type="Shader" path="res://shaders/terrain_doorways.gdshader" id="doorway_shader"]
+[ext_resource type="PackedScene" path="res://scenes/gate/gate.tscn" id="gate"]
+[ext_resource type="PackedScene" path="res://scenes/tomb/tomb.tscn" id="tomb"]
+[ext_resource type="PackedScene" path="res://assets/models/waystone.glb" id="waystone"]
+[ext_resource type="Script" path="res://scenes/tomb/note.gd" id="note"]
 [ext_resource type="Shader" path="res://shaders/sky.gdshader" id="sky_shader"]
 [ext_resource type="Shader" path="res://shaders/pixel_painting.gdshader" id="paint_shader"]
 [ext_resource type="Script" path="res://scripts/pixel_painting.gd" id="paint_script"]
@@ -24,6 +29,7 @@
 [ext_resource type="Script" path="res://scripts/undergrowth.gd" id="undergrowth"]
 [ext_resource type="PackedScene" path="res://scenes/fire/fire.tscn" id="fire"]
 [ext_resource type="Script" path="res://scenes/ui/hint.gd" id="hint"]
+[ext_resource type="Script" path="res://scenes/ui/hud.gd" id="hud"]
 [ext_resource type="FontFile" path="res://assets/fonts/pixel.fnt" id="pixel_font"]
 [ext_resource type="Material" path="res://assets/materials/grass.tres" id="grass_material"]
 [ext_resource type="Material" path="res://assets/materials/bracken.tres" id="bracken_material"]
@@ -75,6 +81,10 @@ ground_map = ExtResource("ground")
 relief_map = ExtResource("relief")
 layout = ExtResource("layout")
 material = ExtResource("ground_material")
+doorway_shader = ExtResource("doorway_shader")
+
+[node name="Gate" parent="." instance=ExtResource("gate")]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -318, 76, 150)
 
 [node name="Castle" parent="." instance=ExtResource("castle")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 150, 40)
@@ -102,6 +112,28 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 1.95, 23.5)
 size = 1.25
 light_energy = 3.9
 light_range = 22.0
+
+[node name="Waystone" parent="." instance=ExtResource("waystone")]
+transform = Transform3D(0.342, 0, 0.94, 0, 1, 0, -0.94, 0, 0.342, 1.6, 3.55, 341.5)
+
+[node name="Notice" type="Area3D" parent="Waystone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("note")
+size = Vector3(1.9, 3.2, 1.9)
+title = "Nailed to the stone"
+text = "MISSING
+
+Bram, Col and Nessa. Last seen going up to the king's door with a handcart.
+
+If you see them, tell them the mule is home, and supper is getting cold.
+
+- the Miller"
+
+[node name="Tomb" parent="." node_paths=PackedStringArray("outside", "sun", "gate") instance=ExtResource("tomb")]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -318, 76, 150)
+outside = [NodePath("../Terrain"), NodePath("../Castle"), NodePath("../Village"), NodePath("../Forest"), NodePath("../Grass"), NodePath("../Bracken"), NodePath("../Water"), NodePath("../Gate")]
+sun = NodePath("../Sun")
+gate = NodePath("../Gate")
 
 [node name="Village" type="Node3D" parent="." node_paths=PackedStringArray("terrain")]
 script = ExtResource("village")
@@ -152,6 +184,18 @@ palette = ExtResource("palette")
 [node name="Hud" type="CanvasLayer" parent="."]
 layer = 2
 
+[node name="Status" type="Control" parent="Hud" node_paths=PackedStringArray("painting")]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("hud")
+painting = NodePath("../../PixelPainting/Canvas")
+font = ExtResource("pixel_font")
+landmarks = {
+"castle": Vector2(-25, 40),
+"tomb": Vector2(-318, 150)
+}
+
 [node name="Hint" type="Label" parent="Hud" node_paths=PackedStringArray("player")]
 anchors_preset = 12
 anchor_top = 1.0
@@ -174,5 +218,5 @@ text = "CLICK TO BEGIN"
 horizontal_alignment = 1
 script = ExtResource("hint")
 player = NodePath("../../Player")
-controls = "WASD WALK   SHIFT RUN   SPACE JUMP
-CLICK SWING   ESC FREES THE MOUSE"
+controls = "WASD WALK   SHIFT RUN   SPACE JUMP   E USE   Q DRINK   ESC PAUSE
+CLICK STRIKE, HOLD FOR A HEAVY BLOW   RIGHT CLICK GUARD   WHEEL WEAPONS"

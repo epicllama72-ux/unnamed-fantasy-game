@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/painted_prop.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/dabs.png" id="2"]
+
+[resource]
+resource_name = "frost_steel"
+shader = ExtResource("1")
+shader_parameter/surface = ExtResource("2")
+shader_parameter/tone_dark = Color(0.1294, 0.1529, 0.2510, 1)
+shader_parameter/tone_mid = Color(0.2078, 0.3765, 0.6039, 1)
+shader_parameter/tone_light = Color(0.7255, 0.8784, 0.9569, 1)
+shader_parameter/tile_size = 0.4
+shader_parameter/part_variation = 0.7
+shader_parameter/relief = 0.2
+shader_parameter/gloss = 0.8
+shader_parameter/grain = 0.4
+shader_parameter/glow = Color(0.2078, 0.3765, 0.6039, 1)
+shader_parameter/glow_strength = 0.35

@@ -35,27 +35,41 @@ GLYPHS = {
     ".": ".|.|.|.|.|.|#", ",": "..|..|..|..|..|.#|#.", ":": ".|.|#|.|.|#|.", "-": "...|...|...|###|...|...|...",
     "'": "#|#|.|.|.|.|.", "!": "#|#|#|#|#|.|#", "?": ".###.|#...#|....#|...#.|..#..|.....|..#..", "/": "....#|...#.|...#.|..#..|.#...|.#...|#....",
     " ": "...|...|...|...|...|...|...",
+    ";": "..|..|.#|..|..|.#|.#|#.", "(": ".#|#.|#.|#.|#.|#.|.#", ")": "#.|.#|.#|.#|.#|.#|#.", '"': "#.#|#.#|...|...|...|...|...",
+    "a": "....|....|.##.|...#|.###|#..#|.###", "b": "#...|#...|###.|#..#|#..#|#..#|###.", "c": "...|...|.##|#..|#..|#..|.##",
+    "d": "...#|...#|.###|#..#|#..#|#..#|.###", "e": "....|....|.##.|#..#|####|#...|.###", "f": ".##|#..|###|#..|#..|#..|#..",
+    "g": "....|....|.###|#..#|#..#|#..#|.###|...#|.##.", "h": "#...|#...|###.|#..#|#..#|#..#|#..#", "i": "#|.|#|#|#|#|#", "j": ".#|..|.#|.#|.#|.#|.#|.#|#.",
+    "k": "#...|#...|#..#|#.#.|##..|#.#.|#..#", "l": "#.|#.|#.|#.|#.|#.|.#", "m": ".....|.....|####.|#.#.#|#.#.#|#.#.#|#.#.#",
+    "n": "....|....|###.|#..#|#..#|#..#|#..#", "o": "....|....|.##.|#..#|#..#|#..#|.##.", "p": "....|....|###.|#..#|#..#|#..#|###.|#...|#...",
+    "q": "....|....|.###|#..#|#..#|#..#|.###|...#|...#", "r": "...|...|#.#|##.|#..|#..|#..", "s": "...|...|.##|#..|.#.|..#|##.",
+    "t": ".#.|.#.|###|.#.|.#.|.#.|..#", "u": "....|....|#..#|#..#|#..#|#..#|.###", "v": "...|...|#.#|#.#|#.#|#.#|.#.",
+    "w": ".....|.....|#.#.#|#.#.#|#.#.#|#.#.#|.#.#.", "x": "...|...|#.#|#.#|.#.|#.#|#.#", "y": "....|....|#..#|#..#|#..#|#..#|.###|...#|.##.", "z": "...|...|###|..#|.#.|#..|###",
 }
 
-CELL, ACROSS = 8, 16
-rows = -(-len(GLYPHS) // ACROSS)
-sheet = np.zeros((rows * CELL, ACROSS * CELL, 4))
-sheet[..., :3] = 1.0
-chars = []
-for i, (letter, drawing) in enumerate(GLYPHS.items()):
-    x, y = i % ACROSS * CELL, i // ACROSS * CELL
-    lines = drawing.split("|")
-    for j, line in enumerate(lines):
-        for k, dot in enumerate(line):
-            sheet[y + j, x + k, 3] = dot == "#"
-    wide = len(lines[0])
-    for code in {ord(letter), ord(letter.lower())}:  # small letters borrow the capitals
-        chars.append(f"char id={code} x={x} y={y} width={wide} height=7 xoffset=0 yoffset=1 xadvance={wide + 1} page=0 chnl=15")
-os.makedirs(OUT, exist_ok=True)
-write_png(os.path.join(OUT, "pixel.png"), sheet)
-with open(os.path.join(OUT, "pixel.fnt"), "w") as f:
-    f.write('info face="Pixel" size=8 bold=0 italic=0 charset="" unicode=1 stretchH=100 smooth=0 aa=1 padding=0,0,0,0 spacing=1,1\n')
-    f.write(f"common lineHeight=10 base=8 scaleW={ACROSS * CELL} scaleH={rows * CELL} pages=1 packed=0\n")
-    f.write('page id=0 file="pixel.png"\n')
-    f.write(f"chars count={len(chars)}\n" + "\n".join(chars) + "\n")
-print(f"painted font: {len(GLYPHS)} letters")
+
+def main():
+    CELL, ACROSS = 10, 16
+    rows = -(-len(GLYPHS) // ACROSS)
+    sheet = np.zeros((rows * CELL, ACROSS * CELL, 4))
+    sheet[..., :3] = 1.0
+    chars = []
+    for i, (letter, drawing) in enumerate(GLYPHS.items()):
+        x, y = i % ACROSS * CELL, i // ACROSS * CELL
+        lines = drawing.split("|")
+        for j, line in enumerate(lines):
+            for k, dot in enumerate(line):
+                sheet[y + j, x + k, 3] = dot == "#"
+        wide = len(lines[0])
+        chars.append(f"char id={ord(letter)} x={x} y={y} width={wide} height={len(lines)} xoffset=0 yoffset=1 xadvance={wide + 1} page=0 chnl=15")
+    os.makedirs(OUT, exist_ok=True)
+    write_png(os.path.join(OUT, "pixel.png"), sheet)
+    with open(os.path.join(OUT, "pixel.fnt"), "w") as f:
+        f.write('info face="Pixel" size=8 bold=0 italic=0 charset="" unicode=1 stretchH=100 smooth=0 aa=1 padding=0,0,0,0 spacing=1,1\n')
+        f.write(f"common lineHeight=10 base=8 scaleW={ACROSS * CELL} scaleH={rows * CELL} pages=1 packed=0\n")
+        f.write('page id=0 file="pixel.png"\n')
+        f.write(f"chars count={len(chars)}\n" + "\n".join(chars) + "\n")
+    print(f"painted font: {len(GLYPHS)} letters")
+
+
+if __name__ == "__main__":
+    main()

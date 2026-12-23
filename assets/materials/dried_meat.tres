@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/painted_prop.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/bark.png" id="2"]
+
+[resource]
+resource_name = "dried_meat"
+shader = ExtResource("1")
+shader_parameter/surface = ExtResource("2")
+shader_parameter/tone_dark = Color(0.0745, 0.0275, 0.0431, 1)
+shader_parameter/tone_mid = Color(0.2039, 0.0863, 0.0745, 1)
+shader_parameter/tone_light = Color(0.5137, 0.2824, 0.1843, 1)
+shader_parameter/tile_size = 0.4
+shader_parameter/part_variation = 0.6
+shader_parameter/relief = 0.6

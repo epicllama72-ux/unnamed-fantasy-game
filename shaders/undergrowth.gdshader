@@ -4,6 +4,7 @@ render_mode cull_disabled, specular_disabled, world_vertex_coords;
 // Grass and bracken. A fixed patch of tufts is wrapped around the player like a treadmill:
 // each one keeps its place in the world until it falls out of range, then moves to the far side.
 
+#define OPEN_AIR
 #include "res://shaders/painted.gdshaderinc"
 #include "res://shaders/ground_colour.gdshaderinc"
 

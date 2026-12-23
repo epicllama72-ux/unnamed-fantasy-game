@@ -3,6 +3,7 @@ render_mode cull_disabled, specular_disabled, world_vertex_coords;
 
 // Trees and bushes. Vertex colours: red baked shading, green sway, blue tone, alpha card width / 4 m.
 
+#define OPEN_AIR
 #include "res://shaders/painted.gdshaderinc"
 
 uniform sampler2D surface : filter_nearest_mipmap, repeat_disable; // red tone, alpha cut-out

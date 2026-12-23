@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/painted_prop.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/dabs.png" id="2"]
+
+[resource]
+resource_name = "shroud"
+shader = ExtResource("1")
+shader_parameter/surface = ExtResource("2")
+shader_parameter/tone_dark = Color(0.0275, 0.0275, 0.0980, 1)
+shader_parameter/tone_mid = Color(0.1647, 0.1569, 0.3098, 1)
+shader_parameter/tone_light = Color(0.4235, 0.3804, 0.4706, 1)
+shader_parameter/tile_size = 0.8
+shader_parameter/part_variation = 0.7
+shader_parameter/relief = 0.3
+shader_parameter/grain = 0.6

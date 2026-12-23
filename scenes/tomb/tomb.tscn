@@ -1,0 +1,1640 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/tomb_vestibule.glb" id="r1"]
+[ext_resource type="Script" path="res://scenes/tomb/glow.gd" id="r2"]
+[ext_resource type="PackedScene" path="res://scenes/tomb/brazier.tscn" id="r3"]
+[ext_resource type="PackedScene" path="res://assets/models/book.glb" id="r4"]
+[ext_resource type="Script" path="res://scenes/tomb/note.gd" id="r5"]
+[ext_resource type="Script" path="res://scenes/tomb/trigger.gd" id="r6"]
+[ext_resource type="PackedScene" path="res://assets/models/grille.glb" id="r7"]
+[ext_resource type="PackedScene" path="res://assets/models/tomb_descent.glb" id="r8"]
+[ext_resource type="PackedScene" path="res://scenes/monsters/skeleton.tscn" id="r9"]
+[ext_resource type="PackedScene" path="res://assets/models/tomb_narrow_way.glb" id="r10"]
+[ext_resource type="PackedScene" path="res://scenes/tomb/pressure_slab.tscn" id="r11"]
+[ext_resource type="PackedScene" path="res://scenes/tomb/pendulum.tscn" id="r12"]
+[ext_resource type="PackedScene" path="res://assets/models/note.glb" id="r13"]
+[ext_resource type="PackedScene" path="res://assets/models/tomb_feast_hall.glb" id="r14"]
+[ext_resource type="Script" path="res://scenes/tomb/feast.gd" id="r15"]
+[ext_resource type="Script" path="res://scenes/tomb/cup_puzzle.gd" id="r16"]
+[ext_resource type="PackedScene" path="res://scenes/tomb/cup_plinth.tscn" id="r17"]
+[ext_resource type="PackedScene" path="res://assets/models/royal_door.glb" id="r18"]
+[ext_resource type="PackedScene" path="res://assets/models/tomb_kitchen.glb" id="r19"]
+[ext_resource type="Resource" path="res://assets/weapons/hemlock.tres" id="r20"]
+[ext_resource type="PackedScene" path="res://assets/models/potion.glb" id="r21"]
+[ext_resource type="Script" path="res://scenes/tomb/pickup.gd" id="r22"]
+[ext_resource type="PackedScene" path="res://assets/models/tomb_larder.glb" id="r23"]
+[ext_resource type="PackedScene" path="res://scenes/tomb/web_curtain.tscn" id="r24"]
+[ext_resource type="PackedScene" path="res://scenes/monsters/spider.tscn" id="r25"]
+[ext_resource type="PackedScene" path="res://assets/models/tomb_nest.glb" id="r26"]
+[ext_resource type="PackedScene" path="res://assets/models/cup_queen.glb" id="r27"]
+[ext_resource type="PackedScene" path="res://scenes/tomb/chest.tscn" id="r28"]
+[ext_resource type="PackedScene" path="res://assets/models/tomb_crypt.glb" id="r29"]
+[ext_resource type="PackedScene" path="res://assets/models/tomb_workshop.glb" id="r30"]
+[ext_resource type="Resource" path="res://assets/weapons/last_stone.tres" id="r31"]
+[ext_resource type="PackedScene" path="res://scenes/tomb/cracked_wall.tscn" id="r32"]
+[ext_resource type="PackedScene" path="res://assets/models/tomb_chapel.glb" id="r33"]
+[ext_resource type="PackedScene" path="res://scenes/monsters/priest.tscn" id="r34"]
+[ext_resource type="PackedScene" path="res://assets/models/cup_priest.glb" id="r35"]
+[ext_resource type="PackedScene" path="res://assets/models/tomb_wrens_tunnel.glb" id="r36"]
+[ext_resource type="Resource" path="res://assets/weapons/wrens_spoon.tres" id="r37"]
+[ext_resource type="Script" path="res://scenes/tomb/wren.gd" id="r38"]
+[ext_resource type="PackedScene" path="res://assets/models/tomb_bell_shaft.glb" id="r39"]
+[ext_resource type="PackedScene" path="res://scenes/tomb/bell.tscn" id="r40"]
+[ext_resource type="Resource" path="res://assets/weapons/winterkeep.tres" id="r41"]
+[ext_resource type="PackedScene" path="res://assets/models/tomb_court.glb" id="r42"]
+[ext_resource type="PackedScene" path="res://assets/models/tomb_gifts.glb" id="r43"]
+[ext_resource type="PackedScene" path="res://assets/models/tomb_throne_hall.glb" id="r44"]
+[ext_resource type="Resource" path="res://assets/weapons/beloved.tres" id="r45"]
+[ext_resource type="PackedScene" path="res://scenes/monsters/king.tscn" id="r46"]
+[ext_resource type="PackedScene" path="res://scenes/tomb/lift.tscn" id="r47"]
+[ext_resource type="PackedScene" path="res://scenes/tomb/lever.tscn" id="r48"]
+[ext_resource type="Script" path="res://scenes/tomb/tomb.gd" id="tomb"]
+[ext_resource type="NavigationMesh" path="res://scenes/tomb/floors.res" id="floors"]
+
+[node name="Tomb" type="Node3D"]
+script = ExtResource("tomb")
+
+[node name="Floors" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("floors")
+
+[node name="Vestibule" type="Node3D" parent="."]
+
+[node name="Model" parent="Vestibule" instance=ExtResource("r1")]
+
+[node name="Glow1" type="OmniLight3D" parent="Vestibule"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.2, 0.95, -5)
+script = ExtResource("r2")
+omni_range = 5.5
+strength = 0.55
+light_energy = 0.55
+omni_attenuation = 1.1
+
+[node name="Glow2" type="OmniLight3D" parent="Vestibule"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.2, 0.95, -5)
+script = ExtResource("r2")
+omni_range = 5.5
+strength = 0.55
+light_energy = 0.55
+omni_attenuation = 1.1
+
+[node name="Glow3" type="OmniLight3D" parent="Vestibule"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.2, 0.95, -11)
+script = ExtResource("r2")
+omni_range = 5.5
+strength = 0.55
+light_energy = 0.55
+omni_attenuation = 1.1
+
+[node name="Glow4" type="OmniLight3D" parent="Vestibule"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.2, 0.95, -11)
+script = ExtResource("r2")
+omni_range = 5.5
+strength = 0.55
+light_energy = 0.55
+omni_attenuation = 1.1
+
+[node name="Glow5" type="OmniLight3D" parent="Vestibule"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.2, 0.95, -17)
+script = ExtResource("r2")
+omni_range = 5.5
+strength = 0.55
+light_energy = 0.55
+omni_attenuation = 1.1
+
+[node name="Glow6" type="OmniLight3D" parent="Vestibule"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.2, 0.95, -22.8)
+script = ExtResource("r2")
+omni_range = 5.5
+strength = 0.55
+light_energy = 0.55
+omni_attenuation = 1.1
+
+[node name="Glow7" type="OmniLight3D" parent="Vestibule"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.2, 0.95, -22.8)
+script = ExtResource("r2")
+omni_range = 5.5
+strength = 0.55
+light_energy = 0.55
+omni_attenuation = 1.1
+
+[node name="Brazier" parent="Vestibule" instance=ExtResource("r3")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -3.6, 0, -23.2)
+
+[node name="GuestBook" type="Area3D" parent="Vestibule"]
+transform = Transform3D(-0.9397, 0, -0.342, 0, 1, 0, 0.342, 0, -0.9397, -3.9, 1.17, -4.6)
+script = ExtResource("r5")
+title = "The guest book"
+text = "You are warmly invited to a last supper with His Majesty.
+
+Please leave your shoes by the door. You will not need them.
+
+Beneath it, forty-three names in forty-three different hands. The last is very small, and next to it somebody has drawn a bird."
+model = ExtResource("r4")
+pose = Vector3(24, 0, 0)
+size = Vector3(0.9, 0.5, 0.9)
+
+[node name="Shoes" type="Area3D" parent="Vestibule"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 0, 0, -7)
+script = ExtResource("r6")
+size = Vector3(8, 4, 2)
+notice = "SHOES. ROWS AND ROWS OF THEM, AND NOT ONE PAIR EVER WORN AGAIN."
+
+[node name="Gap" type="Area3D" parent="Vestibule"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 5.2, 0, -11.9)
+script = ExtResource("r6")
+size = Vector3(2.6, 2, 1.5)
+notice = "A GAP IN THE ROW. SOMEBODY CAME BACK FOR THEIRS."
+
+[node name="Grille" parent="Vestibule" instance=ExtResource("r7")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.1, 0, -16)
+
+[node name="Descent" type="Node3D" parent="."]
+
+[node name="Model" parent="Descent" instance=ExtResource("r8")]
+
+[node name="Glow1" type="OmniLight3D" parent="Descent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.9, 0.6, -30)
+script = ExtResource("r2")
+omni_range = 6
+strength = 0.6
+light_energy = 0.6
+omni_attenuation = 1.1
+
+[node name="Glow2" type="OmniLight3D" parent="Descent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.9, -3.4, -39)
+script = ExtResource("r2")
+omni_range = 6
+strength = 0.6
+light_energy = 0.6
+omni_attenuation = 1.1
+
+[node name="Glow3" type="OmniLight3D" parent="Descent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.9, -7.2, -48)
+script = ExtResource("r2")
+omni_range = 6
+strength = 0.6
+light_energy = 0.6
+omni_attenuation = 1.1
+
+[node name="Landing" type="OmniLight3D" parent="Descent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -7.6, -52.6)
+script = ExtResource("r2")
+omni_range = 7
+strength = 0.7
+light_energy = 0.7
+omni_attenuation = 1.1
+
+[node name="Doorman" parent="Descent" instance=ExtResource("r9")]
+transform = Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, 0.9, -10, -51.6)
+kind = "guest"
+asleep = true
+wakes_at = 6.5
+sleep_clip = &"fallen"
+wake_clip = &"rise"
+dress = 3
+
+[node name="NarrowWay" type="Node3D" parent="."]
+
+[node name="Model" parent="NarrowWay" instance=ExtResource("r10")]
+
+[node name="MouthL1" type="Marker3D" parent="NarrowWay"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, -8.88, -59)
+
+[node name="MouthR1" type="Marker3D" parent="NarrowWay"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1, -8.88, -59)
+
+[node name="Slab1" parent="NarrowWay" instance=ExtResource("r11")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -0.35, -10, -59)
+mouths = Array[NodePath]([NodePath("../MouthL1"), NodePath("../MouthR1")])
+
+[node name="MouthL2" type="Marker3D" parent="NarrowWay"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, -8.88, -62.2)
+
+[node name="MouthR2" type="Marker3D" parent="NarrowWay"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1, -8.88, -62.2)
+
+[node name="Slab2" parent="NarrowWay" instance=ExtResource("r11")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 0.45, -10, -62.2)
+mouths = Array[NodePath]([NodePath("../MouthL2"), NodePath("../MouthR2")])
+
+[node name="Blade1" parent="NarrowWay" instance=ExtResource("r12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -5.85, -65.6)
+beat = 2.7
+offset = 0.0
+
+[node name="Blade2" parent="NarrowWay" instance=ExtResource("r12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -5.85, -67.8)
+beat = 2.7
+offset = 0.75
+
+[node name="Thief1" type="Area3D" parent="NarrowWay"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.5, -9.9, -60.9)
+script = ExtResource("r5")
+title = "Pinned to his coat"
+text = "Bram -
+
+The door was not locked. It was walled up. From the OUTSIDE.
+
+Who buries a king and then makes sure he cannot get out?
+
+Mind the slabs with the crown on them. I mean it. Look at your feet for once.
+
+- Nessa"
+verb = "SEARCH"
+model = ExtResource("r13")
+
+[node name="Lantern" type="OmniLight3D" parent="NarrowWay"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.1, -9.5, -60.2)
+script = ExtResource("r2")
+omni_range = 4
+strength = 0.35
+light_energy = 0.35
+omni_attenuation = 1.1
+warm = true
+
+[node name="End" type="OmniLight3D" parent="NarrowWay"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -7.6, -69.4)
+script = ExtResource("r2")
+omni_range = 6
+strength = 0.5
+light_energy = 0.5
+omni_attenuation = 1.1
+
+[node name="SlabHint" type="Area3D" parent="NarrowWay"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 0, -10, -56.6)
+script = ExtResource("r6")
+size = Vector3(3.4, 3, 1)
+notice = "A CROWN CUT INTO THE FLOOR AHEAD. THE FACES BESIDE IT HAVE THEIR MOUTHS OPEN."
+
+[node name="FeastHall" type="Node3D" parent="."]
+
+[node name="Model" parent="FeastHall" instance=ExtResource("r14")]
+
+[node name="Brazier" parent="FeastHall" instance=ExtResource("r3")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -4.2, -10, -72.6)
+
+[node name="Stand1" type="OmniLight3D" parent="FeastHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 13, -8, -74)
+script = ExtResource("r2")
+omni_range = 8
+strength = 0.8
+light_energy = 0.8
+omni_attenuation = 1.1
+
+[node name="Stand2" type="OmniLight3D" parent="FeastHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 13, -8, -82)
+script = ExtResource("r2")
+omni_range = 8
+strength = 0.8
+light_energy = 0.8
+omni_attenuation = 1.1
+
+[node name="Stand3" type="OmniLight3D" parent="FeastHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -13, -8, -98)
+script = ExtResource("r2")
+omni_range = 8
+strength = 0.8
+light_energy = 0.8
+omni_attenuation = 1.1
+
+[node name="Stand4" type="OmniLight3D" parent="FeastHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 13, -8, -98)
+script = ExtResource("r2")
+omni_range = 8
+strength = 0.8
+light_energy = 0.8
+omni_attenuation = 1.1
+
+[node name="Stand5" type="OmniLight3D" parent="FeastHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 13, -8, -106)
+script = ExtResource("r2")
+omni_range = 8
+strength = 0.8
+light_energy = 0.8
+omni_attenuation = 1.1
+
+[node name="Stand6" type="OmniLight3D" parent="FeastHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -13, -8, -106)
+script = ExtResource("r2")
+omni_range = 8
+strength = 0.8
+light_energy = 0.8
+omni_attenuation = 1.1
+
+[node name="Wheel1" type="OmniLight3D" parent="FeastHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -2.6, -82)
+script = ExtResource("r2")
+omni_range = 14
+strength = 1.5
+light_energy = 1.5
+omni_attenuation = 1.1
+
+[node name="Wheel2" type="OmniLight3D" parent="FeastHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -2.6, -94)
+script = ExtResource("r2")
+omni_range = 14
+strength = 1.5
+light_energy = 1.5
+omni_attenuation = 1.1
+
+[node name="Table1" type="OmniLight3D" parent="FeastHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -8.1, -78.4)
+script = ExtResource("r2")
+omni_range = 6
+strength = 0.7
+light_energy = 0.7
+omni_attenuation = 1.1
+
+[node name="Table2" type="OmniLight3D" parent="FeastHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -8.1, -85.6)
+script = ExtResource("r2")
+omni_range = 6
+strength = 0.7
+light_energy = 0.7
+omni_attenuation = 1.1
+
+[node name="Table3" type="OmniLight3D" parent="FeastHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -8.1, -92.8)
+script = ExtResource("r2")
+omni_range = 6
+strength = 0.7
+light_energy = 0.7
+omni_attenuation = 1.1
+
+[node name="High1" type="OmniLight3D" parent="FeastHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.4, -7.4, -104)
+script = ExtResource("r2")
+omni_range = 8
+strength = 0.9
+light_energy = 0.9
+omni_attenuation = 1.1
+
+[node name="High2" type="OmniLight3D" parent="FeastHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.4, -7.4, -104)
+script = ExtResource("r2")
+omni_range = 8
+strength = 0.9
+light_energy = 0.9
+omni_attenuation = 1.1
+
+[node name="Feast" type="Node3D" parent="FeastHall" node_paths=PackedStringArray("bell")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -10, 0)
+script = ExtResource("r15")
+seats = PackedVector2Array(-1.79, -78.47, -1.79, -81.98, -1.79, -85.49, -1.79, -89.00, -1.79, -92.51, -1.79, -94.85, -1.79, -97.19, 1.79, -79.64, 1.79, -83.15, 1.79, -86.66, 1.79, -90.17, 1.79, -92.51, 1.79, -94.85, 1.79, -97.19)
+bell = NodePath("../../BellShaft/Bell")
+late = Array[NodePath]([NodePath("../Watch1"), NodePath("../Watch2")])
+
+[node name="Watch1" parent="FeastHall" instance=ExtResource("r9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14.6, -10, -77)
+kind = "archer"
+asleep = true
+sleep_clip = &"fallen"
+wake_clip = &"rise"
+
+[node name="Watch2" parent="FeastHall" instance=ExtResource("r9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14.6, -10, -79.5)
+kind = "archer"
+asleep = true
+sleep_clip = &"fallen"
+wake_clip = &"rise"
+
+[node name="Quiet" type="Area3D" parent="FeastHall"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 0, -10, -73.6)
+script = ExtResource("r6")
+size = Vector3(12, 4, 1.4)
+notice = "THEY ARE ALL STILL SITTING DOWN."
+
+[node name="HighTable" type="Area3D" parent="FeastHall"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 0, -10, -102.4)
+script = ExtResource("r6")
+size = Vector3(12, 4, 1.2)
+notice = "FIVE PLACES AT THE HIGH TABLE. TWO OF THE CUPS HAVE NEVER BEEN TOUCHED."
+
+[node name="Menu" type="Area3D" parent="FeastHall"]
+transform = Transform3D(0.9397, 0, -0.342, 0, 1, 0, 0.342, 0, 0.9397, 1.1, -9.16, -77.2)
+script = ExtResource("r5")
+title = "A card at the first place"
+text = "A SUPPER FOR FORTY-FOUR
+
+Barley broth
+Eel in green sauce
+The white hart, whole
+Pears
+
+and to finish
+
+The King's own wine, poured by Wren, blessed by Father Osric, to be drunk by everybody together at the bell."
+model = ExtResource("r13")
+
+[node name="Cups" type="Node3D" parent="FeastHall" node_paths=PackedStringArray("door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+script = ExtResource("r16")
+door = NodePath("../RoyalDoor")
+
+[node name="King" parent="FeastHall/Cups" instance=ExtResource("r17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -9.4, -107.6)
+whose = "THE KING'S"
+standing = false
+should_stand = true
+
+[node name="Queen" parent="FeastHall/Cups" instance=ExtResource("r17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.6, -9.4, -107.6)
+whose = "THE QUEEN'S"
+standing = true
+should_stand = false
+needs = &"cup_queen"
+
+[node name="Captain" parent="FeastHall/Cups" instance=ExtResource("r17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.6, -9.4, -107.6)
+whose = "THE CAPTAIN'S"
+standing = true
+should_stand = false
+
+[node name="Priest" parent="FeastHall/Cups" instance=ExtResource("r17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.2, -9.4, -107.6)
+whose = "THE PRIEST'S"
+standing = true
+should_stand = false
+needs = &"cup_priest"
+
+[node name="Wren" parent="FeastHall/Cups" instance=ExtResource("r17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5.2, -9.4, -107.6)
+whose = "THE CUPBEARER'S"
+standing = false
+should_stand = true
+
+[node name="RoyalDoor" parent="FeastHall" instance=ExtResource("r18")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 0, -10, -110.6)
+
+[node name="DoorWords" type="Area3D" parent="FeastHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -8.7, -109.9)
+script = ExtResource("r5")
+title = "Cut into the door"
+text = "SET EVERY CUP AS IT WAS LEFT THAT NIGHT
+
+LET THE EMPTY BE TURNED DOWN
+
+LET THE FULL STAND"
+verb = "READ THE DOOR"
+size = Vector3(3.2, 2.2, 0.6)
+
+[node name="Kitchen" type="Node3D" parent="."]
+
+[node name="Model" parent="Kitchen" instance=ExtResource("r19")]
+
+[node name="Cook" parent="Kitchen" instance=ExtResource("r9")]
+transform = Transform3D(-0.1736, 0, -0.9848, 0, 1, 0, 0.9848, 0, -0.1736, -27.9, -10, -91)
+kind = "cook"
+asleep = true
+wakes_at = 7.5
+sleep_clip = &"idle"
+wake_clip = &"hit"
+leaves = ExtResource("r20")
+
+[node name="Scullion1" parent="Kitchen" instance=ExtResource("r9")]
+transform = Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, -22.4, -10, -85)
+kind = "guest"
+dress = 3
+asleep = true
+sleep_clip = &"fallen"
+wake_clip = &"rise"
+wakes_at = 5.0
+
+[node name="Scullion2" parent="Kitchen" instance=ExtResource("r9")]
+transform = Transform3D(-0.5, 0, -0.866, 0, 1, 0, 0.866, 0, -0.5, -30.4, -10, -95.4)
+kind = "guest"
+dress = 2
+asleep = true
+sleep_clip = &"fallen"
+wake_clip = &"rise"
+wakes_at = 5.0
+
+[node name="Recipe" type="Area3D" parent="Kitchen"]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, -24, -9.06, -83.3)
+script = ExtResource("r5")
+title = "The cook's reckoning"
+text = "For forty-four cups:
+one part hemlock, root and all
+three parts honey, to hide it
+the best red we have
+
+He says it is only a sleeping draught, so that nobody need grieve when he goes.
+
+I have cooked for forty years. I know what hemlock is.
+
+I have tasted it. Somebody ought to go first. My feet are cold."
+model = ExtResource("r13")
+
+[node name="Pot" type="OmniLight3D" parent="Kitchen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -26.2, -8.4, -90)
+script = ExtResource("r2")
+omni_range = 5
+strength = 0.5
+light_energy = 0.5
+omni_attenuation = 1.1
+
+[node name="Stand1" type="OmniLight3D" parent="Kitchen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -18.9, -8.1, -92.6)
+script = ExtResource("r2")
+omni_range = 8
+strength = 0.8
+light_energy = 0.8
+omni_attenuation = 1.1
+
+[node name="Stand2" type="OmniLight3D" parent="Kitchen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -19, -8.1, -97)
+script = ExtResource("r2")
+omni_range = 7
+strength = 0.6
+light_energy = 0.6
+omni_attenuation = 1.1
+
+[node name="Stand3" type="OmniLight3D" parent="Kitchen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -33, -8.1, -92.3)
+script = ExtResource("r2")
+omni_range = 7
+strength = 0.6
+light_energy = 0.6
+omni_attenuation = 1.1
+
+[node name="Herbs" type="OmniLight3D" parent="Kitchen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -26, -6.6, -84.2)
+script = ExtResource("r2")
+omni_range = 7
+strength = 0.5
+light_energy = 0.5
+omni_attenuation = 1.1
+
+[node name="Draught" type="Area3D" parent="Kitchen"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -20.3, -9.07, -88.35)
+script = ExtResource("r22")
+potions = 1
+model = ExtResource("r21")
+
+[node name="Larder" type="Node3D" parent="."]
+
+[node name="Model" parent="Larder" instance=ExtResource("r23")]
+
+[node name="Web" parent="Larder" instance=ExtResource("r24")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -42.4, -12.05, -94.5)
+
+[node name="Glow1" type="OmniLight3D" parent="Larder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -39, -8.4, -94.5)
+script = ExtResource("r2")
+omni_range = 6
+strength = 0.45
+light_energy = 0.45
+omni_attenuation = 1.1
+
+[node name="Glow2" type="OmniLight3D" parent="Larder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -46.5, -11, -94.5)
+script = ExtResource("r2")
+omni_range = 7
+strength = 0.5
+light_energy = 0.5
+omni_attenuation = 1.1
+
+[node name="Drop1" parent="Larder" instance=ExtResource("r25")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -45.2, -10.6, -94)
+asleep = true
+wakes_at = 5.5
+sleep_clip = &"hang"
+wake_clip = &"land"
+
+[node name="Drop2" parent="Larder" instance=ExtResource("r25")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -47.4, -11, -95.4)
+asleep = true
+wakes_at = 5.5
+sleep_clip = &"hang"
+wake_clip = &"land"
+
+[node name="Nest" type="Node3D" parent="."]
+
+[node name="Model" parent="Nest" instance=ExtResource("r26")]
+
+[node name="Moon" type="OmniLight3D" parent="Nest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -61, -6, -94.5)
+script = ExtResource("r2")
+omni_range = 18
+strength = 1.6
+light_energy = 1.6
+omni_attenuation = 1.1
+
+[node name="Glow1" type="OmniLight3D" parent="Nest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -55, -12, -88)
+script = ExtResource("r2")
+omni_range = 8
+strength = 0.5
+light_energy = 0.5
+omni_attenuation = 1.1
+
+[node name="Glow2" type="OmniLight3D" parent="Nest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -68, -12.2, -98)
+script = ExtResource("r2")
+omni_range = 8
+strength = 0.6
+light_energy = 0.6
+omni_attenuation = 1.1
+
+[node name="Child1" parent="Nest" instance=ExtResource("r25")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -58.7769, -9, -100.608)
+asleep = true
+sleep_clip = &"hang"
+wake_clip = &"land"
+
+[node name="Child2" parent="Nest" instance=ExtResource("r25")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -66.7453, -9.4, -99.3209)
+asleep = true
+sleep_clip = &"hang"
+wake_clip = &"land"
+
+[node name="Child3" parent="Nest" instance=ExtResource("r25")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -67.0622, -9.8, -91)
+asleep = true
+sleep_clip = &"hang"
+wake_clip = &"land"
+
+[node name="Child4" parent="Nest" instance=ExtResource("r25")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -58.7769, -10.2, -88.392)
+asleep = true
+sleep_clip = &"hang"
+wake_clip = &"land"
+
+[node name="Mother" parent="Nest" instance=ExtResource("r25")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -66.5, -14, -93.5)
+kind = "mother"
+brood = Array[NodePath]([NodePath("../Child1"), NodePath("../Child2"), NodePath("../Child3"), NodePath("../Child4")])
+
+[node name="QueensCup" type="Area3D" parent="Nest"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -69.6, -13.93, -96.7)
+script = ExtResource("r22")
+item = &"cup_queen"
+title = "The Queen's Cup"
+lore = "Gold, and dry to the bottom. She drank it all.
+He was taking it home to sell."
+model = ExtResource("r27")
+
+[node name="Thief2" type="Area3D" parent="Nest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -70.4, -13.98, -97.7)
+script = ExtResource("r5")
+title = "From his coat pocket"
+text = "Took: 1 gold cup (from in front of a DEAD QUEEN. she did not mind)
+
+To do:
+sell cup
+buy Bram a proper headstone
+find Nessa. she went UP. she said somebody was calling her
+never go near a spider again
+see a doctor about this leg
+
+- Col"
+verb = "SEARCH"
+model = ExtResource("r13")
+
+[node name="Chest" parent="Nest" instance=ExtResource("r28")]
+transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, -72.4, -13.95, -89.6)
+potions = 2
+item = &"buckle"
+title = "The Smith's Buckle"
+lore = "Worn smooth by a thumb.
+You feel less tired just holding it."
+stamina_bonus = 30.0
+
+[node name="Crypt" type="Node3D" parent="."]
+
+[node name="Model" parent="Crypt" instance=ExtResource("r29")]
+
+[node name="N1" parent="Crypt" instance=ExtResource("r9")]
+transform = Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, 23, -9.88, -101.42)
+kind = "guest"
+asleep = true
+wakes_at = 5.0
+
+[node name="N2" parent="Crypt" instance=ExtResource("r9")]
+transform = Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, 35.8, -9.88, -101.42)
+kind = "guard"
+asleep = true
+wakes_at = 5.5
+
+[node name="S1" parent="Crypt" instance=ExtResource("r9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 26.2, -9.88, -78.58)
+kind = "guest"
+asleep = true
+wakes_at = 4.5
+
+[node name="S2" parent="Crypt" instance=ExtResource("r9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 32.6, -9.88, -78.58)
+kind = "guard"
+asleep = true
+wakes_at = 5.5
+
+[node name="A1" parent="Crypt" instance=ExtResource("r9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 29.4, -9.88, -86.98)
+kind = "guest"
+asleep = true
+wakes_at = 5.0
+
+[node name="B1" parent="Crypt" instance=ExtResource("r9")]
+transform = Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, 26.2, -9.88, -93.02)
+kind = "guest"
+asleep = true
+wakes_at = 5.0
+
+[node name="Archer1" parent="Crypt" instance=ExtResource("r9")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 44.8, -8.28, -87)
+kind = "archer"
+
+[node name="Archer2" parent="Crypt" instance=ExtResource("r9")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 44.8, -8.28, -93)
+kind = "archer"
+
+[node name="Brazier" parent="Crypt" instance=ExtResource("r3")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 19.4, -10, -87.7)
+
+[node name="Stand1" type="OmniLight3D" parent="Crypt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 20.2, -8.1, -84)
+script = ExtResource("r2")
+omni_range = 8
+strength = 0.75
+light_energy = 0.75
+omni_attenuation = 1.1
+
+[node name="Stand2" type="OmniLight3D" parent="Crypt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 20.2, -8.1, -96)
+script = ExtResource("r2")
+omni_range = 8
+strength = 0.35
+light_energy = 0.35
+omni_attenuation = 1.1
+
+[node name="Stand3" type="OmniLight3D" parent="Crypt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 38.6, -8.1, -94.2)
+script = ExtResource("r2")
+omni_range = 8
+strength = 0.75
+light_energy = 0.75
+omni_attenuation = 1.1
+
+[node name="Stand4" type="OmniLight3D" parent="Crypt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 42.6, -8.1, -90)
+script = ExtResource("r2")
+omni_range = 8
+strength = 0.75
+light_energy = 0.75
+omni_attenuation = 1.1
+
+[node name="Stand5" type="OmniLight3D" parent="Crypt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 38.6, -8.1, -85.8)
+script = ExtResource("r2")
+omni_range = 8
+strength = 0.75
+light_energy = 0.75
+omni_attenuation = 1.1
+
+[node name="MasonsBill" type="Area3D" parent="Crypt"]
+transform = Transform3D(0.8192, 0, -0.5736, 0, 1, 0, 0.5736, 0, 0.8192, 38.7, -9.95, -83.4)
+script = ExtResource("r5")
+title = "The mason's bill"
+text = "To forty-four niches, cut and dressed.
+To forty-four names, supplied by the steward.
+
+I asked what date to put on them.
+
+He said: tomorrow.
+
+So I have cut it forty-three times now, and I have only to do my own. I shall make a good job of that one."
+model = ExtResource("r13")
+
+[node name="Dates" type="Area3D" parent="Crypt"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 24.5, -10, -90)
+script = ExtResource("r6")
+size = Vector3(1.5, 3, 4.5)
+notice = "A NAME OVER EVERY NICHE. THE SAME DATE UNDER EVERY NAME."
+
+[node name="Small" type="Area3D" parent="Crypt"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 21.4, -10, -81.6)
+script = ExtResource("r6")
+size = Vector3(3.4, 3, 3.5)
+notice = "THESE ONES ARE VERY SMALL."
+
+[node name="Workshop" type="Node3D" parent="."]
+
+[node name="Model" parent="Workshop" instance=ExtResource("r30")]
+
+[node name="LastStone" type="Area3D" parent="Workshop"]
+transform = Transform3D(0.342, 0, -0.9397, 0, 1, 0, 0.9397, 0, 0.342, 45.35, -9.98, -70)
+script = ExtResource("r22")
+weapon = ExtResource("r31")
+pose = Vector3(0, 0, 0)
+
+[node name="Bench" type="OmniLight3D" parent="Workshop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 44.2, -8.1, -74.2)
+script = ExtResource("r2")
+omni_range = 7
+strength = 0.7
+light_energy = 0.7
+omni_attenuation = 1.1
+warm = true
+
+[node name="Niche" type="OmniLight3D" parent="Workshop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 46.2, -7.8, -71.2)
+script = ExtResource("r2")
+omni_range = 5
+strength = 0.45
+light_energy = 0.45
+omni_attenuation = 1.1
+
+[node name="MasonsWall" type="Area3D" parent="Workshop"]
+transform = Transform3D(0.1736, 0, -0.9848, 0, 1, 0, 0.9848, 0, 0.1736, 46, -9.95, -72.6)
+script = ExtResource("r5")
+title = "Scratched on a slate"
+text = "The girl went past me tonight with a spoon in her hand and no shoes on.
+
+I said nothing. I showed her where the wall is thin.
+
+If I had been a braver man I would have shown her weeks ago."
+model = ExtResource("r13")
+
+[node name="Cracked" parent="Workshop" instance=ExtResource("r32")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 42, -10, -64.72)
+
+[node name="Draught" type="Area3D" parent="Workshop"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 42, -10, -67.3)
+script = ExtResource("r6")
+size = Vector3(3.4, 3, 2)
+notice = "A DRAUGHT THROUGH THE STONES. SMALL BARE FOOTPRINTS LEAD TO THE WALL."
+
+[node name="Face" type="Area3D" parent="Workshop"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 38.6, -10, -73.2)
+script = ExtResource("r6")
+size = Vector3(3, 3, 3)
+notice = "THE KING AGAIN. SOMEBODY HAS TAKEN A CHISEL TO THE FACE."
+
+[node name="Chapel" type="Node3D" parent="."]
+
+[node name="Model" parent="Chapel" instance=ExtResource("r33")]
+
+[node name="Fire1" parent="Chapel" instance=ExtResource("r3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 26.4, -10, -111.8)
+resting_place = false
+lit = false
+
+[node name="Fire2" parent="Chapel" instance=ExtResource("r3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 37.6, -10, -111.8)
+resting_place = false
+lit = false
+
+[node name="Fire3" parent="Chapel" instance=ExtResource("r3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 26.4, -10, -118.8)
+resting_place = false
+lit = false
+
+[node name="Fire4" parent="Chapel" instance=ExtResource("r3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 37.6, -10, -118.8)
+resting_place = false
+lit = false
+
+[node name="Priest" parent="Chapel" instance=ExtResource("r34")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 32, -9.65, -119.3)
+wakes_at = 8.5
+fires = Array[NodePath]([NodePath("../Fire1"), NodePath("../Fire2"), NodePath("../Fire3"), NodePath("../Fire4")])
+
+[node name="PriestsCup" type="Area3D" parent="Chapel"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 31.6, -8.3, -122.4)
+script = ExtResource("r22")
+item = &"cup_priest"
+title = "The Priest's Cup"
+lore = "On its side, and long dry.
+He carried it here to drink it on his own."
+model = ExtResource("r35")
+pose = Vector3(0, 0, 90)
+
+[node name="Prayer" type="Area3D" parent="Chapel"]
+transform = Transform3D(0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, 0.9397, 32.75, -8.3, -122.3)
+script = ExtResource("r5")
+title = "Under the candlestick"
+text = "I blessed it.
+
+He asked me to bless it, and I knew what it was, and I blessed it.
+
+I told them it was a sacrament. The little ones held out both hands.
+
+Put out the lights. I do not want to be looked at."
+model = ExtResource("r13")
+
+[node name="Altar" type="OmniLight3D" parent="Chapel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 32, -7.2, -122)
+script = ExtResource("r2")
+omni_range = 9
+strength = 0.9
+light_energy = 0.9
+omni_attenuation = 1.1
+
+[node name="Window1" type="OmniLight3D" parent="Chapel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 32, -6.4, -124)
+script = ExtResource("r2")
+omni_range = 9
+strength = 1.0
+light_energy = 1.0
+omni_attenuation = 1.1
+
+[node name="Window2" type="OmniLight3D" parent="Chapel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 38.0811, -6.4, -121.4811)
+script = ExtResource("r2")
+omni_range = 9
+strength = 1.0
+light_energy = 1.0
+omni_attenuation = 1.1
+
+[node name="Window3" type="OmniLight3D" parent="Chapel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 25.9189, -6.4, -121.4811)
+script = ExtResource("r2")
+omni_range = 9
+strength = 1.0
+light_energy = 1.0
+omni_attenuation = 1.1
+
+[node name="Dark" type="Area3D" parent="Chapel"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 32, -10, -107.8)
+script = ExtResource("r6")
+size = Vector3(4, 3, 1.4)
+notice = "FOUR COLD BRAZIERS. SOMETHING AT THE ALTAR IS STILL PRAYING."
+
+[node name="WrensTunnel" type="Node3D" parent="."]
+
+[node name="Model" parent="WrensTunnel" instance=ExtResource("r36")]
+
+[node name="Candles" type="OmniLight3D" parent="WrensTunnel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 37.1, -7.3, -44.4)
+script = ExtResource("r2")
+omni_range = 6
+strength = 0.7
+light_energy = 0.7
+omni_attenuation = 1.1
+warm = true
+
+[node name="Last" type="OmniLight3D" parent="WrensTunnel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 29.4, 0.7, -6.2)
+script = ExtResource("r2")
+omni_range = 5
+strength = 0.55
+light_energy = 0.55
+omni_attenuation = 1.1
+warm = true
+
+[node name="Diary1" type="Area3D" parent="WrensTunnel"]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 41.2, -9.05, -56.4)
+script = ExtResource("r5")
+title = "A page, folded small"
+text = "Day 3.
+
+I poured for everybody. I did not know. When Tam put his head down on the table I thought he was being funny.
+
+I had mine in my hand. I put it down and walked backwards out of the door.
+
+Nobody called after me. There was nobody to."
+model = ExtResource("r13")
+
+[node name="Diary2" type="Area3D" parent="WrensTunnel"]
+transform = Transform3D(0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, 0.9063, 37.1, -7.82, -44.55)
+script = ExtResource("r5")
+title = "Wren's book"
+text = "Day 40.
+
+He did not drink his either. I heard him walking about upstairs. He talks to them. Last night he laughed, and then waited, as if one of them would laugh back.
+
+Day 96.
+
+He rang the supper bell. I heard chairs move.
+
+I heard a LOT of chairs move.
+
+I am digging faster."
+model = ExtResource("r4")
+
+[node name="Diary3" type="Area3D" parent="WrensTunnel"]
+transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, 31.6, -1.33, -14.6)
+script = ExtResource("r5")
+title = "A page, folded smaller"
+text = "Day 182.
+
+The spoon is nearly gone but so is the wall. I can smell grass.
+
+I went back up for my shoes. I am not walking home without them.
+
+Tomorrow, I think. I will just sit down first."
+model = ExtResource("r13")
+
+[node name="Wren" type="Area3D" parent="WrensTunnel"]
+transform = Transform3D(-0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, -0.9397, 30.28, 0.02, -5.75)
+script = ExtResource("r38")
+size = Vector3(0.9, 1.1, 0.9)
+spoon = ExtResource("r37")
+
+[node name="Cracked" parent="WrensTunnel" instance=ExtResource("r32")]
+transform = Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, 30, 0, -3.6)
+
+[node name="Found" type="Area3D" parent="WrensTunnel"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 30.2, -0.2, -8.4)
+script = ExtResource("r6")
+size = Vector3(2.6, 2.6, 1)
+notice = "ONE ARM'S LENGTH FROM THE OPEN AIR."
+
+[node name="BellShaft" type="Node3D" parent="."]
+
+[node name="Model" parent="BellShaft" instance=ExtResource("r39")]
+
+[node name="Bell" parent="BellShaft" instance=ExtResource("r40")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 0, 2.4, -126)
+
+[node name="Guard1" parent="BellShaft" instance=ExtResource("r9")]
+transform = Transform3D(-0.1736, 0, 0.9848, 0, 1, 0, -0.9848, 0, -0.1736, 2.64, -1.47, -135.8524)
+kind = "guard"
+
+[node name="Archer1" parent="BellShaft" instance=ExtResource("r9")]
+transform = Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, -2.64, 7.03, -116.1476)
+kind = "archer"
+
+[node name="Guard2" parent="BellShaft" instance=ExtResource("r9")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.3361, 7.03, -116.4934)
+kind = "guard"
+
+[node name="Archer2" parent="BellShaft" instance=ExtResource("r9")]
+transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, 2.1207, 15.53, -135.9771)
+kind = "archer"
+
+[node name="Guest1" parent="BellShaft" instance=ExtResource("r9")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, 9.5849, 13.5231, -129.4886)
+kind = "guest"
+asleep = true
+sleep_clip = &"fallen"
+wake_clip = &"rise"
+wakes_at = 5.0
+
+[node name="Guest2" parent="BellShaft" instance=ExtResource("r9")]
+transform = Transform3D(-0.9848, 0, -0.1736, 0, 1, 0, 0.1736, 0, -0.9848, 6.5564, 15.2939, -133.8137)
+kind = "guest"
+asleep = true
+sleep_clip = &"fallen"
+wake_clip = &"rise"
+wakes_at = 5.0
+
+[node name="Captain" parent="BellShaft" instance=ExtResource("r9")]
+transform = Transform3D(0.1736, 0, 0.9848, 0, 1, 0, -0.9848, 0, 0.1736, -3.4886, 24.03, -116.4151)
+kind = "captain"
+leaves = ExtResource("r41")
+
+[node name="Glow1" type="OmniLight3D" parent="BellShaft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.0064, -5.8389, -117.6501)
+script = ExtResource("r2")
+omni_range = 9
+strength = 0.8
+light_energy = 0.8
+omni_attenuation = 1.1
+
+[node name="Glow2" type="OmniLight3D" parent="BellShaft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.4397, -1.1167, -131.45)
+script = ExtResource("r2")
+omni_range = 9
+strength = 0.8
+light_energy = 0.8
+omni_attenuation = 1.1
+
+[node name="Glow3" type="OmniLight3D" parent="BellShaft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.728, 1.4806, -136.2426)
+script = ExtResource("r2")
+omni_range = 9
+strength = 0.8
+light_energy = 0.8
+omni_attenuation = 1.1
+
+[node name="Glow4" type="OmniLight3D" parent="BellShaft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10.7344, 6.2028, -124.1072)
+script = ExtResource("r2")
+omni_range = 9
+strength = 0.8
+light_energy = 0.8
+omni_attenuation = 1.1
+
+[node name="Glow5" type="OmniLight3D" parent="BellShaft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0, 8.8, -115.1)
+script = ExtResource("r2")
+omni_range = 9
+strength = 0.8
+light_energy = 0.8
+omni_attenuation = 1.1
+
+[node name="Glow6" type="OmniLight3D" parent="BellShaft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10.7344, 13.5222, -124.1072)
+script = ExtResource("r2")
+omni_range = 9
+strength = 0.8
+light_energy = 0.8
+omni_attenuation = 1.1
+
+[node name="Glow7" type="OmniLight3D" parent="BellShaft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.728, 17.3, -136.2426)
+script = ExtResource("r2")
+omni_range = 9
+strength = 0.8
+light_energy = 0.8
+omni_attenuation = 1.1
+
+[node name="Glow8" type="OmniLight3D" parent="BellShaft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9.4397, 20.8417, -131.45)
+script = ExtResource("r2")
+omni_range = 9
+strength = 0.8
+light_energy = 0.8
+omni_attenuation = 1.1
+
+[node name="Glow9" type="OmniLight3D" parent="BellShaft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.0064, 25.5639, -117.6501)
+script = ExtResource("r2")
+omni_range = 9
+strength = 0.8
+light_energy = 0.8
+omni_attenuation = 1.1
+
+[node name="Sky" type="OmniLight3D" parent="BellShaft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 34, -126)
+script = ExtResource("r2")
+omni_range = 30
+strength = 2.6
+light_energy = 2.6
+omni_attenuation = 1.1
+
+[node name="Water" type="OmniLight3D" parent="BellShaft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -9.2, -126)
+script = ExtResource("r2")
+omni_range = 12
+strength = 0.8
+light_energy = 0.8
+omni_attenuation = 1.1
+
+[node name="BellLight" type="OmniLight3D" parent="BellShaft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, -3.5, -120.5)
+script = ExtResource("r2")
+omni_range = 15
+strength = 2.0
+light_energy = 2.0
+omni_attenuation = 1.1
+
+[node name="BellTop" type="OmniLight3D" parent="BellShaft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.5, 6.5, -129.5)
+script = ExtResource("r2")
+omni_range = 12
+strength = 1.1
+light_energy = 1.1
+omni_attenuation = 1.1
+
+[node name="Orders" type="Area3D" parent="BellShaft"]
+transform = Transform3D(0.766, 0, -0.6428, 0, 1, 0, 0.6428, 0, 0.766, -5.7, 7.04, -116.1273)
+script = ExtResource("r5")
+title = "Standing orders"
+text = "To Captain Hale.
+
+Nobody goes up.
+Nobody comes down.
+
+That is all. Thank you, Hale. You have always been so good to me.
+
+Beneath, in another hand:
+
+He never said how long."
+model = ExtResource("r13")
+
+[node name="Chest" parent="BellShaft" instance=ExtResource("r28")]
+transform = Transform3D(-0.8192, 0, 0.5736, 0, 1, 0, -0.5736, 0, -0.8192, -6.6, -10, -117.4)
+potions = 1
+
+[node name="Brazier" parent="BellShaft" instance=ExtResource("r3")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -7.3604, 6.6458, -117.8254)
+
+[node name="Up" type="Area3D" parent="BellShaft"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 0, -10, -116.5)
+script = ExtResource("r6")
+size = Vector3(4, 4, 1.4)
+notice = "THE BELL. HOW LONG HAS HE BEEN RINGING IT?"
+
+[node name="Court" type="Node3D" parent="."]
+
+[node name="Model" parent="Court" instance=ExtResource("r42")]
+
+[node name="Brazier" parent="Court" instance=ExtResource("r3")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 2.6, 24, -90.6)
+
+[node name="Puppet1" parent="Court" instance=ExtResource("r9")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.6, 24, -105.6)
+kind = "guest"
+dress = 1
+asleep = true
+sleep_clip = &"bow"
+wake_clip = &"drop"
+wakes_at = 0.0
+
+[node name="Puppet2" parent="Court" instance=ExtResource("r9")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4.6, 24, -103)
+kind = "guest"
+dress = 4
+asleep = true
+sleep_clip = &"dance"
+wake_clip = &"drop"
+wakes_at = 4.2
+
+[node name="Puppet4" parent="Court" instance=ExtResource("r9")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4.6, 24, -98.8)
+kind = "guest"
+dress = 5
+asleep = true
+sleep_clip = &"bow"
+wake_clip = &"drop"
+wakes_at = 0.0
+
+[node name="Puppet7" parent="Court" instance=ExtResource("r9")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.6, 24, -92.6)
+kind = "guest"
+dress = 1
+asleep = true
+sleep_clip = &"bow"
+wake_clip = &"drop"
+wakes_at = 3.8
+
+[node name="Bows" type="Area3D" parent="Court"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 0, 24, -104.6)
+script = ExtResource("r6")
+size = Vector3(12, 4, 1.4)
+notice = "HE HUNG THEM UP SO THAT THEY WOULD BOW."
+
+[node name="Strings" type="Area3D" parent="Court"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 0, 24, -98)
+script = ExtResource("r6")
+size = Vector3(12, 4, 1.4)
+wakes = Array[NodePath]([NodePath("../Puppet1"), NodePath("../Puppet4")])
+
+[node name="KingsBook" type="Area3D" parent="Court"]
+transform = Transform3D(0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, 0.9659, 7.1, 24.83, -108.1)
+script = ExtResource("r5")
+title = "The king's daybook"
+text = "Day 1. Very quiet.
+
+Day 9. I had it in my hand. I was going to. I shall do it tomorrow.
+
+Day 41. Taught Hale to bow again, with string.
+
+Day 96. I rang the bell, only to hear it. They CAME. All my dears came to the table and sat down.
+
+Day 4,102. Somebody has been in the wall. I called down to her. I said there was still a place.
+
+She does not love me. I do not understand it. Everybody loves me."
+model = ExtResource("r4")
+
+[node name="Thief3" type="Area3D" parent="Court"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3.75, 24.02, -94.4)
+script = ExtResource("r5")
+title = "Pinned to her sleeve"
+text = "He asked me to stay to supper.
+
+He asked so nicely. I said I could only stop a minute.
+
+I can hear Bram and Col downstairs. I expect they will be up soon.
+
+- Nessa
+
+Underneath, in a large and careful hand:
+
+Such good manners!"
+verb = "SEARCH"
+model = ExtResource("r13")
+size = Vector3(1.1, 1.3, 1.1)
+
+[node name="Boots" type="Area3D" parent="Court"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -3.6, 24, -94.4)
+script = ExtResource("r6")
+size = Vector3(3.2, 3, 3.0)
+notice = "THIS ONE IS STILL WEARING BOOTS."
+
+[node name="Chess" type="Area3D" parent="Court"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7, 24.8, -99)
+script = ExtResource("r5")
+title = "A chess game"
+text = "White has not moved in a long time.
+
+Black is winning. Black has been winning every night for eleven years. A slate beneath the board keeps the score.
+
+King: 4,006
+Cook: 0"
+verb = "LOOK"
+size = Vector3(1.0, 0.5, 1.0)
+
+[node name="Glow1" type="OmniLight3D" parent="Court"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.5, 25.5, -108)
+script = ExtResource("r2")
+omni_range = 8
+strength = 0.75
+light_energy = 0.75
+omni_attenuation = 1.1
+
+[node name="Glow2" type="OmniLight3D" parent="Court"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.6, 25.5, -93)
+script = ExtResource("r2")
+omni_range = 8
+strength = 0.75
+light_energy = 0.75
+omni_attenuation = 1.1
+
+[node name="Glow3" type="OmniLight3D" parent="Court"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.4, 25.5, -103)
+script = ExtResource("r2")
+omni_range = 8
+strength = 0.75
+light_energy = 0.75
+omni_attenuation = 1.1
+
+[node name="Glow4" type="OmniLight3D" parent="Court"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.6, 25.5, -97)
+script = ExtResource("r2")
+omni_range = 8
+strength = 0.75
+light_energy = 0.75
+omni_attenuation = 1.1
+
+[node name="Glow5" type="OmniLight3D" parent="Court"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.8, 25.5, -101)
+script = ExtResource("r2")
+omni_range = 8
+strength = 0.75
+light_energy = 0.75
+omni_attenuation = 1.1
+
+[node name="Glow6" type="OmniLight3D" parent="Court"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.8, 25.5, -108)
+script = ExtResource("r2")
+omni_range = 8
+strength = 0.75
+light_energy = 0.75
+omni_attenuation = 1.1
+
+[node name="Above" type="OmniLight3D" parent="Court"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 31.5, -99)
+script = ExtResource("r2")
+omni_range = 13
+strength = 0.7
+light_energy = 0.7
+omni_attenuation = 1.1
+
+[node name="Gifts" type="Node3D" parent="."]
+
+[node name="Model" parent="Gifts" instance=ExtResource("r43")]
+
+[node name="Glow1" type="OmniLight3D" parent="Gifts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.4, 27.4, -66)
+script = ExtResource("r2")
+omni_range = 9
+strength = 0.8
+light_energy = 0.8
+omni_attenuation = 1.1
+
+[node name="Glow2" type="OmniLight3D" parent="Gifts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.4, 27.4, -74)
+script = ExtResource("r2")
+omni_range = 9
+strength = 0.8
+light_energy = 0.8
+omni_attenuation = 1.1
+
+[node name="Glow3" type="OmniLight3D" parent="Gifts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.4, 27.4, -82)
+script = ExtResource("r2")
+omni_range = 9
+strength = 0.8
+light_energy = 0.8
+omni_attenuation = 1.1
+
+[node name="Chest" parent="Gifts" instance=ExtResource("r28")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.75, 24, -74)
+potions = 2
+item = &"locket"
+title = "The Queen's Locket"
+lore = "Inside, a curl of a child's hair, and the words
+BE BRAVE. You feel a little harder to kill."
+health_bonus = 30.0
+
+[node name="Tag" type="Area3D" parent="Gifts"]
+transform = Transform3D(0.9397, 0, -0.342, 0, 1, 0, 0.342, 0, 0.9397, -2, 24.45, -78.9)
+script = ExtResource("r5")
+title = "A gift tag"
+text = "To our dear King, from Tam, Elsie and little Bird, with love.
+
+(It is a bit wonky. Bird did the wheels.)"
+model = ExtResource("r13")
+
+[node name="Unopened" type="Area3D" parent="Gifts"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 0, 24, -80)
+script = ExtResource("r6")
+size = Vector3(7, 4, 1.4)
+notice = "EVERY ONE OF THEM STILL WRAPPED."
+
+[node name="ThroneHall" type="Node3D" parent="."]
+
+[node name="Model" parent="ThroneHall" instance=ExtResource("r44")]
+
+[node name="King" parent="ThroneHall" instance=ExtResource("r46")]
+transform = Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, 0, 25.03, -22.35)
+leaves = ExtResource("r45")
+
+[node name="Company" type="Node3D" parent="ThroneHall"]
+
+[node name="Late1" parent="ThroneHall/Company" instance=ExtResource("r9")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -13.6, 24, -50)
+kind = "guest"
+asleep = true
+sleep_clip = &"fallen"
+wake_clip = &"rise"
+
+[node name="Late2" parent="ThroneHall/Company" instance=ExtResource("r9")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.6, 24, -42)
+kind = "guest"
+asleep = true
+sleep_clip = &"fallen"
+wake_clip = &"rise"
+
+[node name="Late3" parent="ThroneHall/Company" instance=ExtResource("r9")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -13.6, 24, -34)
+kind = "guard"
+asleep = true
+sleep_clip = &"fallen"
+wake_clip = &"rise"
+
+[node name="Late4" parent="ThroneHall/Company" instance=ExtResource("r9")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.6, 24, -55)
+kind = "guest"
+asleep = true
+sleep_clip = &"fallen"
+wake_clip = &"rise"
+
+[node name="Late5" parent="ThroneHall/Company" instance=ExtResource("r9")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -13.6, 24, -27)
+kind = "guest"
+asleep = true
+sleep_clip = &"fallen"
+wake_clip = &"rise"
+
+[node name="Late6" parent="ThroneHall/Company" instance=ExtResource("r9")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.6, 24, -30)
+kind = "guard"
+asleep = true
+sleep_clip = &"fallen"
+wake_clip = &"rise"
+
+[node name="Stand1" type="OmniLight3D" parent="ThroneHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 15.9, 26.3, -17)
+script = ExtResource("r2")
+omni_range = 11
+strength = 1.1
+light_energy = 1.1
+omni_attenuation = 1.1
+
+[node name="Stand2" type="OmniLight3D" parent="ThroneHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.9, 26.3, -17)
+script = ExtResource("r2")
+omni_range = 11
+strength = 1.1
+light_energy = 1.1
+omni_attenuation = 1.1
+
+[node name="Stand3" type="OmniLight3D" parent="ThroneHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 15.9, 26.3, -25)
+script = ExtResource("r2")
+omni_range = 11
+strength = 1.1
+light_energy = 1.1
+omni_attenuation = 1.1
+
+[node name="Stand4" type="OmniLight3D" parent="ThroneHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.9, 26.3, -25)
+script = ExtResource("r2")
+omni_range = 11
+strength = 1.1
+light_energy = 1.1
+omni_attenuation = 1.1
+
+[node name="Stand5" type="OmniLight3D" parent="ThroneHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 15.9, 26.3, -33)
+script = ExtResource("r2")
+omni_range = 11
+strength = 1.1
+light_energy = 1.1
+omni_attenuation = 1.1
+
+[node name="Stand6" type="OmniLight3D" parent="ThroneHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.9, 26.3, -33)
+script = ExtResource("r2")
+omni_range = 11
+strength = 1.1
+light_energy = 1.1
+omni_attenuation = 1.1
+
+[node name="Stand7" type="OmniLight3D" parent="ThroneHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 15.9, 26.3, -41)
+script = ExtResource("r2")
+omni_range = 11
+strength = 1.1
+light_energy = 1.1
+omni_attenuation = 1.1
+
+[node name="Stand8" type="OmniLight3D" parent="ThroneHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.9, 26.3, -41)
+script = ExtResource("r2")
+omni_range = 11
+strength = 1.1
+light_energy = 1.1
+omni_attenuation = 1.1
+
+[node name="Stand9" type="OmniLight3D" parent="ThroneHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 15.9, 26.3, -49)
+script = ExtResource("r2")
+omni_range = 11
+strength = 1.1
+light_energy = 1.1
+omni_attenuation = 1.1
+
+[node name="Stand10" type="OmniLight3D" parent="ThroneHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.9, 26.3, -49)
+script = ExtResource("r2")
+omni_range = 11
+strength = 1.1
+light_energy = 1.1
+omni_attenuation = 1.1
+
+[node name="Window" type="OmniLight3D" parent="ThroneHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 36, -8)
+script = ExtResource("r2")
+omni_range = 26
+strength = 2.4
+light_energy = 2.4
+omni_attenuation = 1.1
+
+[node name="Hall" type="OmniLight3D" parent="ThroneHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 36, -44)
+script = ExtResource("r2")
+omni_range = 22
+strength = 1.6
+light_energy = 1.6
+omni_attenuation = 1.1
+
+[node name="Far1" type="OmniLight3D" parent="ThroneHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.5, 29.5, -57.5)
+script = ExtResource("r2")
+omni_range = 13
+strength = 1.5
+light_energy = 1.5
+omni_attenuation = 1.1
+
+[node name="Far2" type="OmniLight3D" parent="ThroneHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 8.5, 29.5, -57.5)
+script = ExtResource("r2")
+omni_range = 13
+strength = 1.5
+light_energy = 1.5
+omni_attenuation = 1.1
+
+[node name="Awake" type="Area3D" parent="ThroneHall"]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 0, 24, -45)
+script = ExtResource("r6")
+size = Vector3(33, 6, 1.6)
+title = "Haldor the Beloved"
+lines = "He has kept your place."
+wakes = Array[NodePath]([NodePath("../King")])
+
+[node name="Lift" parent="ThroneHall" node_paths=PackedStringArray("grille") instance=ExtResource("r47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 13.4, 24, -16)
+grille = NodePath("../../Vestibule/Grille")
+
+[node name="LiftLever" parent="ThroneHall/Lift" node_paths=PackedStringArray("works") instance=ExtResource("r48")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.1, 0.35, -1)
+works = NodePath("..")
+
+[node name="CallUp" parent="ThroneHall" node_paths=PackedStringArray("works") instance=ExtResource("r48")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.62, 24, -17.95)
+works = NodePath("../Lift")
+
+[node name="CallDown" parent="ThroneHall" node_paths=PackedStringArray("works") instance=ExtResource("r48")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.4, 0.65, -17.14)
+works = NodePath("../Lift")
+
+[node name="LiftLight" type="OmniLight3D" parent="ThroneHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 13.4, 27, -16)
+script = ExtResource("r2")
+omni_range = 6
+strength = 0.7
+light_energy = 0.7
+omni_attenuation = 1.1
+
+[node name="LiftFoot" type="OmniLight3D" parent="ThroneHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.6, 2.6, -16)
+script = ExtResource("r2")
+omni_range = 6
+strength = 0.6
+light_energy = 0.6
+omni_attenuation = 1.1

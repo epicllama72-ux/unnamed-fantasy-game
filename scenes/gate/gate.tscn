@@ -1,0 +1,123 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/gate/gate.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/models/gate.glb" id="model"]
+[ext_resource type="PackedScene" path="res://assets/models/mourner.glb" id="mourner"]
+[ext_resource type="PackedScene" path="res://assets/models/mourner_broken.glb" id="mourner_broken"]
+[ext_resource type="PackedScene" path="res://assets/models/fallen_head.glb" id="fallen_head"]
+[ext_resource type="PackedScene" path="res://scenes/fire/fire.tscn" id="fire"]
+[ext_resource type="Script" path="res://scenes/tomb/note.gd" id="note"]
+[ext_resource type="Script" path="res://scenes/tomb/trigger.gd" id="trigger"]
+[ext_resource type="PackedScene" path="res://assets/models/book.glb" id="book"]
+
+[node name="Gate" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="FallenHead" parent="." instance=ExtResource("fallen_head")]
+transform = Transform3D(0.8192, 0, 0.5736, 0, 1, 0, -0.5736, 0, 0.8192, -15.5, -58.6, 197)
+
+[node name="CupLeft" parent="." instance=ExtResource("fire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.1, 45.2, 8)
+size = 9.0
+light_energy = 16.0
+light_range = 48.0
+ghostly = true
+
+[node name="CupRight" parent="." instance=ExtResource("fire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.1, 45.2, 8)
+size = 9.0
+light_energy = 16.0
+light_range = 48.0
+ghostly = true
+
+[node name="Log" type="Area3D" parent="."]
+transform = Transform3D(0.94, 0, 0.342, 0, 1, 0, -0.342, 0, 0.94, 18.3, 0.62, 18.8)
+script = ExtResource("note")
+title = "Nessa's log"
+text = "Night 1. Up the stair at last. Bram counted the statues. I told him to stop.
+
+Gran says the village walled this door up the same night the old king was laid in it. On his own orders. Nobody thought to ask whether he was alone in there.
+
+Night 3. Through! Good work, that wall. It was built from this side.
+
+Bram has gone in first because he always does. Col has gone in after him because he always does.
+
+If I am not back by Thursday, feed the mule."
+model = ExtResource("book")
+
+[node name="Arrival" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 30)
+script = ExtResource("trigger")
+size = Vector3(66, 8, 3)
+title = "Haldor's Rest"
+lines = "The door was walled up from the outside."
+
+[node name="Stair" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -57, 176)
+script = ExtResource("trigger")
+size = Vector3(26, 8, 3)
+notice = "THEY ARE ALL HIDING THEIR FACES."
+
+[node name="Feet" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, -29.5, 109)
+script = ExtResource("trigger")
+size = Vector3(7, 8, 6)
+notice = "THIS ONE FACED THE OTHER WAY. SOMEBODY BROKE IT OFF AT THE ANKLES."
+
+[node name="Mourners" type="Node3D" parent="."]
+
+[node name="Mourner01" parent="Mourners" instance=ExtResource("mourner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14.10, -53.85, 176.12)
+
+[node name="Mourner02" parent="Mourners" instance=ExtResource("mourner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14.10, -53.85, 176.12)
+
+[node name="Mourner03" parent="Mourners" instance=ExtResource("mourner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14.10, -46.77, 161.00)
+
+[node name="Mourner04" parent="Mourners" instance=ExtResource("mourner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14.10, -46.77, 161.00)
+
+[node name="Mourner05" parent="Mourners" instance=ExtResource("mourner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14.10, -39.69, 145.88)
+
+[node name="Mourner06" parent="Mourners" instance=ExtResource("mourner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14.10, -39.69, 145.88)
+
+[node name="Mourner07" parent="Mourners" instance=ExtResource("mourner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14.10, -34.18, 124.12)
+
+[node name="Mourner08" parent="Mourners" instance=ExtResource("mourner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14.10, -34.18, 124.12)
+
+[node name="Mourner09" parent="Mourners" instance=ExtResource("mourner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14.10, -27.10, 109.00)
+
+[node name="Broken" parent="Mourners" instance=ExtResource("mourner_broken")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14.10, -27.10, 109.00)
+
+[node name="Mourner11" parent="Mourners" instance=ExtResource("mourner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14.10, -20.02, 93.88)
+
+[node name="Mourner12" parent="Mourners" instance=ExtResource("mourner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14.10, -20.02, 93.88)
+
+[node name="Mourner13" parent="Mourners" instance=ExtResource("mourner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14.10, -14.51, 72.12)
+
+[node name="Mourner14" parent="Mourners" instance=ExtResource("mourner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14.10, -14.51, 72.12)
+
+[node name="Mourner15" parent="Mourners" instance=ExtResource("mourner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14.10, -7.43, 57.00)
+
+[node name="Mourner16" parent="Mourners" instance=ExtResource("mourner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14.10, -7.43, 57.00)
+
+[node name="Mourner17" parent="Mourners" instance=ExtResource("mourner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14.10, -0.35, 41.88)
+
+[node name="Mourner18" parent="Mourners" instance=ExtResource("mourner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14.10, -0.35, 41.88)

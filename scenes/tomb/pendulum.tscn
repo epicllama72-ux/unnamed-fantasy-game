@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/tomb/pendulum.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/pendulum.glb" id="2"]
+
+[node name="Pendulum" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Arm" type="Node3D" parent="."]
+
+[node name="Model" parent="Arm" instance=ExtResource("2")]

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="Weapon" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+model = &"Winterkeep"
+title = "Winterkeep"
+lore = "The captain stood his watch until his hands froze to it.
+Chills to the marrow. Three quick blows freeze solid."
+damage = 25.0
+reach = 2.6
+arc = 110.0
+speed = 0.92
+effort = 11.0
+push = 3.2
+against_bone = 1.1
+chill = 1.6
+moves = Array[StringName]([&"slash", &"chop", &"back"])
+heavy_move = &"smash"
+whoosh = &"whoosh_heavy"
+strike = &"hit_frost"

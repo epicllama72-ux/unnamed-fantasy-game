@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="Weapon" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+model = &"LastStone"
+title = "Last Stone"
+lore = "The mason's setting maul. He cut forty-four graves with it.
+Shatters bone, and any wall that is ready to fall."
+damage = 34.0
+reach = 2.5
+arc = 95.0
+speed = 0.72
+effort = 16.0
+push = 6.5
+against_bone = 1.45
+moves = Array[StringName]([&"chop", &"slash"])
+heavy_move = &"smash"
+breaks_walls = true
+whoosh = &"whoosh_heavy"
+strike = &"hit_blunt"

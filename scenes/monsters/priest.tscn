@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/monsters/priest.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/priest.glb" id="2"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.34
+height = 1.9
+
+[node name="Priest" type="CharacterBody3D"]
+script = ExtResource("1")
+asleep = true
+sleep_clip = &"pray"
+wake_clip = &"rise"
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("body")
+
+[node name="Model" parent="." instance=ExtResource("2")]
