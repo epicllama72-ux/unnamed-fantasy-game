@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://shaders/undergrowth.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/grass_tuft.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/dabs.png" id="3"]
+
+[resource]
+resource_name = "grass"
+shader = ExtResource("1")
+shader_parameter/leaf = ExtResource("2")
+shader_parameter/dabs = ExtResource("3")
+shader_parameter/patch_size = 64.0
+shader_parameter/height = 0.42
+shader_parameter/width = 0.6

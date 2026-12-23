@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/painted_prop.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/shingle.png" id="2"]
+
+[resource]
+resource_name = "castle_roof"
+shader = ExtResource("1")
+shader_parameter/surface = ExtResource("2")
+shader_parameter/tone_dark = Color(0.0627, 0.0549, 0.1333, 1)
+shader_parameter/tone_mid = Color(0.1490, 0.1451, 0.2902, 1)
+shader_parameter/tone_light = Color(0.2980, 0.2824, 0.4078, 1)
+shader_parameter/tile_size = 4.5
+shader_parameter/part_variation = 0.15

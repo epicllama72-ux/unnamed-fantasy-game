@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/painted_prop.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/tooling.png" id="2"]
+
+[resource]
+resource_name = "leather"
+shader = ExtResource("1")
+shader_parameter/surface = ExtResource("2")
+shader_parameter/tone_dark = Color(0.0745, 0.0510, 0.0392, 1)
+shader_parameter/tone_mid = Color(0.2902, 0.2000, 0.1333, 1)
+shader_parameter/tone_light = Color(0.6275, 0.5098, 0.3373, 1)
+shader_parameter/tile_size = 0.105
+shader_parameter/relief = 1.6
+shader_parameter/gloss = 0.25
+shader_parameter/part_variation = 0.1

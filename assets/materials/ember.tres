@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/painted_prop.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/dabs.png" id="2"]
+
+[resource]
+resource_name = "ember"
+shader = ExtResource("1")
+shader_parameter/surface = ExtResource("2")
+shader_parameter/tone_dark = Color(0.6588, 0.1961, 0.1020, 1)
+shader_parameter/tone_mid = Color(1.0000, 0.6118, 0.2039, 1)
+shader_parameter/tone_light = Color(1.0000, 0.9412, 0.7216, 1)
+shader_parameter/tile_size = 0.05
+shader_parameter/relief = 0.0
+shader_parameter/glow = Color(1.0000, 0.4784, 0.1569, 1)
+shader_parameter/glow_strength = 1.0
+shader_parameter/flicker = true

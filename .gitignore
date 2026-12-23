@@ -1,0 +1,9 @@
+# Godot's import cache; rebuilt on first open
+.godot/
+/android/
+
+# Local scratch
+.DS_Store
+*.blend1
+__pycache__/
+/captures/

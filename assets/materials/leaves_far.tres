@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/foliage.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/leaf_clump.png" id="2"]
+
+[resource]
+resource_name = "leaves_far"
+shader = ExtResource("1")
+shader_parameter/surface = ExtResource("2")
+shader_parameter/tone_dark = Color(0.0824, 0.1255, 0.0706, 1)
+shader_parameter/tone_mid = Color(0.2275, 0.3020, 0.1529, 1)
+shader_parameter/tone_light = Color(0.4353, 0.4863, 0.2588, 1)
+shader_parameter/tint_far = Color(0.2353, 0.3529, 0.2353, 1)
+shader_parameter/cut_out = false
+shader_parameter/wind = 0.0

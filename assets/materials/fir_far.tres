@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/foliage.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/fir_bough.png" id="2"]
+
+[resource]
+resource_name = "fir_far"
+shader = ExtResource("1")
+shader_parameter/surface = ExtResource("2")
+shader_parameter/tone_dark = Color(0.0392, 0.0706, 0.0471, 1)
+shader_parameter/tone_mid = Color(0.1333, 0.2000, 0.1216, 1)
+shader_parameter/tone_light = Color(0.2980, 0.3686, 0.2000, 1)
+shader_parameter/tint_far = Color(0.1529, 0.2549, 0.2275, 1)
+shader_parameter/cut_out = false
+shader_parameter/wind = 0.0

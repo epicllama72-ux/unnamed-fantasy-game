@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/painted_prop.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/bark.png" id="2"]
+
+[resource]
+resource_name = "torch_wood"
+shader = ExtResource("1")
+shader_parameter/surface = ExtResource("2")
+shader_parameter/tone_dark = Color(0.0471, 0.0314, 0.0275, 1)
+shader_parameter/tone_mid = Color(0.2275, 0.1333, 0.0863, 1)
+shader_parameter/tone_light = Color(0.4902, 0.3176, 0.1882, 1)
+shader_parameter/tile_size = 0.14
+shader_parameter/relief = 1.4

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://b4l5o0ytcjaqw"
+path="res://.godot/imported/height.exr-fc9bad34183f4a10a3c916df85c58d2e.image"
+
+[deps]
+
+source_file="res://assets/terrain/height.exr"
+dest_files=["res://.godot/imported/height.exr-fc9bad34183f4a10a3c916df85c58d2e.image"]
+
+[params]
+

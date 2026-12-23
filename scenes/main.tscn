@@ -1,0 +1,178 @@
+[gd_scene load_steps=32 format=3]
+
+[ext_resource type="Script" path="res://scripts/terrain.gd" id="terrain"]
+[ext_resource type="Image" path="res://assets/terrain/height.exr" id="height"]
+[ext_resource type="Texture2D" path="res://assets/terrain/ground.png" id="ground"]
+[ext_resource type="Texture2D" path="res://assets/terrain/relief.png" id="relief"]
+[ext_resource type="JSON" path="res://assets/terrain/layout.json" id="layout"]
+[ext_resource type="Material" path="res://assets/materials/ground.tres" id="ground_material"]
+[ext_resource type="Shader" path="res://shaders/sky.gdshader" id="sky_shader"]
+[ext_resource type="Shader" path="res://shaders/pixel_painting.gdshader" id="paint_shader"]
+[ext_resource type="Script" path="res://scripts/pixel_painting.gd" id="paint_script"]
+[ext_resource type="Texture2D" path="res://assets/palette.png" id="palette"]
+[ext_resource type="Texture2D" path="res://assets/textures/clusters.png" id="clusters"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="player"]
+
+[ext_resource type="PackedScene" path="res://assets/models/castle.glb" id="castle"]
+[ext_resource type="Script" path="res://scripts/forest.gd" id="forest"]
+[ext_resource type="PackedScene" path="res://assets/models/trees.glb" id="trees"]
+[ext_resource type="Script" path="res://scripts/village.gd" id="village"]
+[ext_resource type="Material" path="res://assets/materials/water.tres" id="water_material"]
+[ext_resource type="Texture2D" path="res://assets/textures/clouds_far.png" id="clouds_far"]
+[ext_resource type="Texture2D" path="res://assets/textures/clouds_middle.png" id="clouds_middle"]
+[ext_resource type="Texture2D" path="res://assets/textures/clouds_roof.png" id="clouds_roof"]
+[ext_resource type="Script" path="res://scripts/undergrowth.gd" id="undergrowth"]
+[ext_resource type="PackedScene" path="res://scenes/fire/fire.tscn" id="fire"]
+[ext_resource type="Script" path="res://scenes/ui/hint.gd" id="hint"]
+[ext_resource type="FontFile" path="res://assets/fonts/pixel.fnt" id="pixel_font"]
+[ext_resource type="Material" path="res://assets/materials/grass.tres" id="grass_material"]
+[ext_resource type="Material" path="res://assets/materials/bracken.tres" id="bracken_material"]
+
+[sub_resource type="ShaderMaterial" id="sky_material"]
+shader = ExtResource("sky_shader")
+shader_parameter/clouds_far = ExtResource("clouds_far")
+shader_parameter/clouds_middle = ExtResource("clouds_middle")
+shader_parameter/clouds_roof = ExtResource("clouds_roof")
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+process_mode = 1
+radiance_size = 0
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.46, 0.45, 0.66, 1)
+ambient_light_energy = 0.62
+reflected_light_source = 1
+
+[sub_resource type="PlaneMesh" id="water_mesh"]
+material = ExtResource("water_material")
+size = Vector2(400, 90)
+
+[sub_resource type="ShaderMaterial" id="paint_material"]
+shader = ExtResource("paint_shader")
+shader_parameter/clusters = ExtResource("clusters")
+
+[node name="Main" type="Node3D"]
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.76619, 0.42716, -0.48008, 0.00000, 0.74708, 0.66473, 0.64261, -0.50931, 0.57241, 0, 120, 300)
+light_color = Color(1, 0.93, 0.74, 1)
+light_energy = 1.75
+shadow_enabled = true
+shadow_blur = 0.6
+directional_shadow_max_distance = 420.0
+
+[node name="Terrain" type="Node3D" parent="."]
+script = ExtResource("terrain")
+height_image = ExtResource("height")
+ground_map = ExtResource("ground")
+relief_map = ExtResource("relief")
+layout = ExtResource("layout")
+material = ExtResource("ground_material")
+
+[node name="Castle" parent="." instance=ExtResource("castle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 150, 40)
+
+[node name="GateFireLeft" parent="Castle" instance=ExtResource("fire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 1.95, 58.5)
+size = 1.25
+light_energy = 3.9
+light_range = 22.0
+
+[node name="GateFireRight" parent="Castle" instance=ExtResource("fire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 1.95, 58.5)
+size = 1.25
+light_energy = 3.9
+light_range = 22.0
+
+[node name="DoorFireLeft" parent="Castle" instance=ExtResource("fire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 1.95, 23.5)
+size = 1.25
+light_energy = 3.9
+light_range = 22.0
+
+[node name="DoorFireRight" parent="Castle" instance=ExtResource("fire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 1.95, 23.5)
+size = 1.25
+light_energy = 3.9
+light_range = 22.0
+
+[node name="Village" type="Node3D" parent="." node_paths=PackedStringArray("terrain")]
+script = ExtResource("village")
+terrain = NodePath("../Terrain")
+fences = Array[PackedVector2Array]([PackedVector2Array(-6, 440, -9, 424, -13, 409), PackedVector2Array(-48, 438, -66, 430, -68, 408, -50, 401), PackedVector2Array(14, 462, 32, 468, 43, 452, 38, 438), PackedVector2Array(34, 392, 47, 384, 48, 366)])
+walls = Array[PackedVector2Array]([PackedVector2Array(-52, 326, -34, 312, -8, 304, 14, 299), PackedVector2Array(40, 336, 48, 316, 44, 296), PackedVector2Array(78, 300, 92, 292, 120, 288), PackedVector2Array(-102, 300, -92, 284, -70, 276, -48, 278), PackedVector2Array(-34, 262, -20, 268, -8, 276)])
+haystacks = PackedVector3Array(-58, 416, 0, -61, 421, 40, 90, 326, 0, 93, 331, 70, -40, 296, 0, 24, 330, 20)
+wells = PackedVector3Array(12, 394, 25, -46, 344, -10)
+
+[node name="Forest" type="Node3D" parent="." node_paths=PackedStringArray("terrain")]
+script = ExtResource("forest")
+terrain = NodePath("../Terrain")
+models = ExtResource("trees")
+framing_firs = PackedVector3Array(-13, 541.5, 1.4, -16.5, 545, 1.45, -16, 533, 1.3, -20, 538, 1.4, -10.5, 526, 1.05, 12.5, 546, 1.2, 16, 538, 1.35, 18.5, 548, 1.4, 20, 529, 1.3)
+framing_old_firs = PackedVector3Array(-11.5, 535, 1.15, 11, 537, 1.05, 14.5, 530, 1.15)
+
+[node name="Grass" type="MultiMeshInstance3D" parent="." node_paths=PackedStringArray("terrain")]
+material_override = ExtResource("grass_material")
+script = ExtResource("undergrowth")
+terrain = NodePath("../Terrain")
+spacing = 0.36
+
+[node name="Bracken" type="MultiMeshInstance3D" parent="." node_paths=PackedStringArray("terrain")]
+material_override = ExtResource("bracken_material")
+script = ExtResource("undergrowth")
+terrain = NodePath("../Terrain")
+spacing = 0.95
+scatter_seed = 2
+
+[node name="Water" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.3, 350)
+cast_shadow = 0
+mesh = SubResource("water_mesh")
+
+[node name="Player" parent="." instance=ExtResource("player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 28.65, 560)
+
+[node name="PixelPainting" type="CanvasLayer" parent="."]
+
+[node name="Canvas" type="ColorRect" parent="PixelPainting"]
+material = SubResource("paint_material")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("paint_script")
+palette = ExtResource("palette")
+
+[node name="Hud" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="Hint" type="Label" parent="Hud" node_paths=PackedStringArray("player")]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -26.0
+offset_bottom = -6.0
+vertical_alignment = 2
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.914, 0.875, 0.714, 1)
+theme_override_colors/font_shadow_color = Color(0.04, 0.047, 0.047, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_constants/line_spacing = 1
+theme_override_fonts/font = ExtResource("pixel_font")
+theme_override_font_sizes/font_size = 8
+text = "CLICK TO BEGIN"
+horizontal_alignment = 1
+script = ExtResource("hint")
+player = NodePath("../../Player")
+controls = "WASD WALK   SHIFT RUN   SPACE JUMP
+CLICK SWING   ESC FREES THE MOUSE"

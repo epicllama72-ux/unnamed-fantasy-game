@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/painted_prop.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/dabs.png" id="2"]
+
+[resource]
+resource_name = "iron"
+shader = ExtResource("1")
+shader_parameter/surface = ExtResource("2")
+shader_parameter/tone_dark = Color(0.0353, 0.0510, 0.0510, 1)
+shader_parameter/tone_mid = Color(0.1373, 0.1608, 0.1804, 1)
+shader_parameter/tone_light = Color(0.3333, 0.3608, 0.3608, 1)
+shader_parameter/tile_size = 0.8
+shader_parameter/relief = 0.4
+shader_parameter/gloss = 0.6

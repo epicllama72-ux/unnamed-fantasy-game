@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/painted_prop.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/masonry.png" id="2"]
+
+[resource]
+resource_name = "castle_stone"
+shader = ExtResource("1")
+shader_parameter/surface = ExtResource("2")
+shader_parameter/tone_dark = Color(0.0941, 0.0863, 0.1961, 1)
+shader_parameter/tone_mid = Color(0.2549, 0.2392, 0.3882, 1)
+shader_parameter/tone_light = Color(0.4863, 0.4392, 0.5020, 1)
+shader_parameter/tile_size = 6.5
+shader_parameter/part_variation = 0.22
+shader_parameter/relief = 1.0
